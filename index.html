@@ -433,14 +433,6 @@
   }
   .inline-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
   .inline-form .field { flex: 1 1 180px; }
-  .signin { max-width: 460px; margin: 24px auto 0; }
-  .signin form { display: grid; gap: 12px; margin-top: 12px; }
-  .signin label { font-weight: 700; }
-  .account { margin-top: 32px; text-align: center; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
-  .linkbtn {
-    background: none; border: 0; padding: 8px 4px; min-height: 44px;
-    color: var(--ink); font: 700 .85rem var(--body); text-decoration: underline; cursor: pointer;
-  }
   ul.score .sname a { color: inherit; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
@@ -467,7 +459,6 @@
   </div>
 
   <div id="bootView"><div class="empty">Loading…</div></div>
-  <div id="authView" hidden></div>
 
   <div id="gameView" hidden>
     <section class="hero" aria-label="Session total">
@@ -503,7 +494,6 @@
   <div id="settleView" hidden></div>
   <div id="pageView" hidden></div>
 
-  <div class="account" id="account" hidden></div>
 </div>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -664,9 +654,9 @@
   // --- app state
   var sb = null;
   var app = {
-    user: null, groupId: null, role: null,
+    groupId: null, role: null,
     players: [],        // the permanent player directory (including inactive players)
-    game: null,         // { game, players } as returned by the game RPCs
+    game: null,         // the live game, kept in localStorage: { game, players } in the same shape record_game returns
     preview: null,      // { force } while showing a settlement that is not saved yet
     justSettled: null,  // the saved result, shown until a new game is started
     confirming: false,
@@ -676,7 +666,7 @@
   var copied = false;
 
   var $ = function (id) { return document.getElementById(id); };
-  var elTabs = $('tabs'), elBoot = $('bootView'), elAuth = $('authView'), elAccount = $('account');
+  var elTabs = $('tabs'), elBoot = $('bootView');
   var elGame = $('gameView'), elSettleView = $('settleView'), elPage = $('pageView');
   var elPot = $('pot'), elPotChips = $('potChips'), elPotSub = $('potSub'), elSave = $('saveStatus');
   var elPlayers = $('players'), elNew = $('newName'), elAdd = $('addBtn'), elOpts = $('playerOptions');
@@ -703,23 +693,15 @@
 
   // --- errors and save status
   var ERRORS = {
-    stale_game: 'This game was changed on another device, so your last change wasn\'t saved. You\'re now looking at the latest version; redo the change if it\'s still needed.',
-    game_not_active: 'This game has already been finished or discarded.',
-    game_not_found: 'That game no longer exists.',
-    game_is_final: 'Finished games can\'t be changed.',
-    player_already_in_game: 'That player is already in this game.',
-    player_inactive: 'That player has been deactivated, so they can\'t join new games.',
-    player_not_found: 'That player couldn\'t be found.',
-    participant_not_found: 'That player is no longer in this game.',
-    not_authorized: 'Your account isn\'t allowed to do that.',
+    player_not_found: 'One of the players in this game is missing from the player list.',
     no_players: 'Add at least one player before you finish the game.',
-    chip_mismatch: 'The chips don\'t add up any more (a cash-out changed). Check the numbers and finish again.'
+    too_many_players: 'A game can have at most 50 players.',
+    chip_mismatch: 'The chips don\'t add up. Check the cash-outs and finish again.'
   };
   function errMsg(e) {
     var m = (e && e.message) || String(e);
     if (ERRORS[m]) return ERRORS[m];
     if (e && e.code === '23505') return 'A player with that name already exists.';
-    if (e && e.code === '42501') return ERRORS.not_authorized;
     if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'Couldn\'t reach the server. Check your connection and try again.';
     return m;
   }
@@ -759,6 +741,7 @@
   }
   var statsPromise = null;
   function loadStats() {
+    if (!sb) { app.statsError = 'The database is unreachable.'; render(); return Promise.resolve(); }
     if (statsPromise) return statsPromise;
     statsPromise = Promise.all([
       fetchAll('leaderboard', [['rank', true], ['name', true], ['player_id', true]]),
@@ -775,151 +758,59 @@
     return statsPromise;
   }
 
-  async function startGame() {
-    var r = await sb.rpc('start_game', { p_group_id: app.groupId });
-    if (r.error) throw r.error;
-    app.game = r.data;
-  }
-  async function refreshGame() {
-    var r = await sb.rpc('get_active_game', { p_group_id: app.groupId });
-    if (r.error) { setSave('error', errMsg(r.error)); render(); return; }
-    var before = app.game && app.game.game.version;
-    app.game = r.data;
-    if (!app.game) app.preview = null;
-    if (!app.game || app.game.game.version !== before) render();
-  }
-
-  // Game changes run one at a time, each quoting the version returned by the previous one,
-  // so a fast double-tap is two clean saves and a stale device gets a clear conflict instead of overwriting.
-  var chain = Promise.resolve(), pending = 0;
-  function mutate(fn, args) {
-    if (!app.game) return Promise.resolve();
-    hideAlert();
-    pending++;
-    setSave('saving');
-    var p = chain.then(function () {
-      if (!app.game) throw new Error('game_not_active');
-      var g = app.game.game;
-      return sb.rpc(fn, Object.assign({ p_game_id: g.id, p_version: g.version }, args));
-    }).then(function (r) {
-      if (r.error) throw r.error;
-      app.game = r.data;
-      pending--;
-      if (!pending && saveState.kind !== 'error') setSave('saved');
-      render();
-    }).catch(function (e) {
-      pending--;
-      setSave('error', errMsg(e));
-      return refreshGame();
+  // --- the live game lives only on this phone (like the original app). It reaches the database once,
+  // when a settlement is confirmed, through record_game.
+  var KEY = 'poker-buyin-tracker-v2';
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 3 | 8)).toString(16);
     });
-    chain = p.catch(function () {});
-    return p;
   }
-
-  // Picks up changes made on another device. Skipped while typing so a cash-out in progress isn't wiped.
-  function poll() {
-    if (!app.groupId || document.hidden || pending || app.confirming || app.justSettled) return;
-    if (app.route.name !== 'current') return;
-    var ae = document.activeElement;
-    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
-    refreshGame();
+  // Same shape the database returns for a game, so one set of render/settlement code serves both.
+  function blankGame() {
+    return {
+      game: { id: newId(), status: 'active', started_at: new Date().toISOString(), buyin_amount: 20, chips_per_dollar: 100 },
+      players: []
+    };
   }
-  setInterval(poll, 15000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
-
-  // --- auth
-  var sessionUserId = null;
-  async function onSession(session) {
-    if (!session) {
-      sessionUserId = null;
-      app.user = null; app.groupId = null; app.role = null; app.game = null; app.stats = null;
-      app.preview = null; app.justSettled = null;
-      renderAuth();
-      return;
-    }
-    if (sessionUserId === session.user.id) return; // token refreshes
-    sessionUserId = session.user.id;
-    app.user = session.user;
-    showOnly(elBoot);
-    elBoot.innerHTML = '<div class="empty">Loading your game…</div>';
+  function loadLocal() {
     try {
-      var m = await sb.from('group_members').select('group_id, role')
-        .eq('user_id', app.user.id).order('created_at').limit(1);
-      if (m.error) throw m.error;
-      if (!m.data.length) { renderNotMember(); return; }
-      app.groupId = m.data[0].group_id;
-      app.role = m.data[0].role;
-      await loadPlayers();
-      var r = await sb.rpc('get_active_game', { p_group_id: app.groupId });
-      if (r.error) throw r.error;
-      app.game = r.data;
-      if (!app.game && isAdmin()) await startGame();
-      render();
-      if (app.route.name !== 'current') loadStats();
-    } catch (e) {
-      sessionUserId = null;
-      showOnly(elBoot);
-      elBoot.innerHTML = '<div class="empty"><p>Couldn\'t load the tracker: ' + esc(errMsg(e)) + '</p>' +
-        '<button class="btn" id="retryBoot" type="button">Try again</button></div>';
-      $('retryBoot').addEventListener('click', function () {
-        sb.auth.getSession().then(function (s) { onSession(s.data.session); });
-      });
-    }
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && s.game && s.game.id && Array.isArray(s.players)) return s;
+    } catch (e) {}
+    return blankGame();
+  }
+  function saveLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(app.game)); }
+    catch (e) { showAlert('Couldn\'t save this game on this phone (storage is full or blocked). Keep this tab open until you finish.'); }
+  }
+  // The redraw waits a tick: a cash-out commits on blur, and redrawing synchronously would replace
+  // the box the user is tapping into before focus lands on it.
+  var renderQueued = false;
+  function change(fn) {
+    hideAlert();
+    fn(app.game.players);
+    saveLocal();
+    if (renderQueued) return;
+    renderQueued = true;
+    setTimeout(function () { renderQueued = false; render(); }, 0);
   }
 
+  // --- boot (no sign-in: the tracker is open to anyone with the link)
   function showOnly(el) {
-    [elBoot, elAuth, elGame, elSettleView, elPage].forEach(function (x) { x.hidden = x !== el; });
-    var inApp = el === elGame || el === elSettleView || el === elPage;
-    elTabs.hidden = !inApp;
-    elAccount.hidden = !app.user;
+    [elBoot, elGame, elSettleView, elPage].forEach(function (x) { x.hidden = x !== el; });
+    elTabs.hidden = el === elBoot;
   }
-
-  function renderAccount() {
-    elAccount.innerHTML = app.user
-      ? 'Signed in as ' + esc(app.user.email || 'you') + ' · <button class="linkbtn" id="signOut" type="button">Sign out</button>'
-      : '';
-  }
-  elAccount.addEventListener('click', function (e) {
-    if (e.target.closest('#signOut')) sb.auth.signOut();
-  });
-
-  function renderAuth() {
-    showOnly(elAuth);
-    renderAccount();
-    elAuth.innerHTML =
-      '<section class="hero settle-hero"><p class="over">Poker buy-in tracker 🃏</p><h1>Sign in</h1></section>' +
-      '<div class="card signin"><p class="muted-p">The tracker is private. Enter the email address you were invited with and we\'ll send you a sign-in link.</p>' +
-      '<form id="signinForm"><label for="email">Email</label>' +
-      '<input class="field" id="email" type="email" required autocomplete="email" inputmode="email">' +
-      '<button class="btn big" type="submit" id="signinBtn">Email me a sign-in link</button>' +
-      '<p class="status" id="signinMsg" role="status" aria-live="polite"></p></form></div>';
-    $('signinForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var email = $('email').value.trim(), msg = $('signinMsg'), btn = $('signinBtn');
-      btn.disabled = true; msg.className = 'status'; msg.textContent = 'Sending…';
-      var r = await sb.auth.signInWithOtp({
-        email: email,
-        // Only invited users can sign in; nobody can create an account from this form.
-        options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname }
-      });
-      btn.disabled = false;
-      if (r.error) {
-        msg.className = 'status err';
-        msg.textContent = /signups not allowed|not found/i.test(r.error.message)
-          ? 'That email isn\'t on the invite list.'
-          : 'Couldn\'t send the link: ' + errMsg(r.error);
-      } else {
-        msg.textContent = 'Check your email for the sign-in link. You can close this tab.';
-      }
-    });
-  }
-
-  function renderNotMember() {
-    showOnly(elAuth);
-    renderAccount();
-    elAuth.innerHTML = '<section class="hero settle-hero"><p class="over">Almost there</p><h1>Not in the group yet</h1></section>' +
-      '<div class="card signin"><p>You\'re signed in as <strong>' + esc(app.user.email || '') + '</strong>, but this account ' +
-      'hasn\'t been added to the poker group. An admin needs to add it (the README explains how), then reload this page.</p></div>';
+  async function boot() {
+    app.game = loadLocal();
+    render();
+    // The live game works without the database; the player list just won't offer anyone until it loads.
+    if (!sb) { showAlert('Couldn\'t reach the database, so the player list and history won\'t load. You can still run this game; reload when you\'re back online.'); return; }
+    try { await loadPlayers(); render(); }
+    catch (e) { showAlert('Couldn\'t load the player list: ' + errMsg(e) + ' Reload to try again.'); }
+    if (app.route.name !== 'current') loadStats();
   }
 
   // --- routing
@@ -937,8 +828,7 @@
     app.route = parseRoute();
     disarm();
     if (!app.groupId) return;
-    if (app.route.name === 'current') refreshGame();
-    else loadStats();
+    if (app.route.name !== 'current' && sb) loadStats();
     render();
     window.scrollTo(0, 0);
   });
@@ -1021,12 +911,16 @@
     } else createAndAdd(name);
   }
   function addExisting(p) {
-    hideAlert();
     elNew.value = '';
-    mutate('add_game_player', { p_player_id: p.id }).then(function () { elNew.focus(); });
+    if (inGameIds()[p.id]) { showAlert(p.name + ' is already in this game.'); return; }
+    change(function (list) {
+      list.push({ id: newId(), player_id: p.id, player_name_snapshot: p.name, buyin_count: 1, buyin_amount: app.game.game.buyin_amount, cashout_chips: null });
+    });
+    elNew.focus();
   }
   async function createAndAdd(name) {
     if (!name || name.length > 40) { showAlert('Player names need 1 to 40 characters.'); return; }
+    if (!sb) { showAlert('Can\'t create players while the database is unreachable.'); return; }
     hideAlert();
     setSave('saving');
     var r = await sb.from('players').insert({ group_id: app.groupId, name: name }).select('id, name, normalized_name, is_active, created_at').single();
@@ -1036,14 +930,14 @@
       var ex = app.players.find(function (p) { return p.is_active && p.normalized_name === normName(name); });
       if (ex) {
         setSave('idle');
-        elNew.value = '';
-        mutate('add_game_player', { p_player_id: ex.id });
+        addExisting(ex);
         showAlert(ex.name + ' already exists, so the existing player was added instead of a duplicate.');
         return;
       }
     }
     if (r.error) { setSave('error', errMsg(r.error)); return; }
     app.players.push(r.data);
+    setSave('idle');
     addExisting(r.data);
   }
 
@@ -1080,13 +974,13 @@
     if (!p) return;
     if (act === 'buy') {
       playRebuy();
-      mutate('change_buyins', { p_game_player_id: id, p_delta: 1 });
+      change(function () { p.buyin_count++; });
     } else if (act === 'undo') {
-      if (p.buyin_count > 0) mutate('change_buyins', { p_game_player_id: id, p_delta: -1 });
+      if (p.buyin_count > 0) change(function () { p.buyin_count--; });
     } else if (act === 'remove') {
       if (armed === 'rm:' + id) {
         disarm();
-        mutate('remove_game_player', { p_game_player_id: id });
+        change(function (list) { list.splice(list.indexOf(p), 1); });
       } else arm('rm:' + id);
     }
   });
@@ -1098,25 +992,19 @@
     var v = parseFloat(inp.value);
     var chips = (inp.value.trim() === '' || isNaN(v) || v < 0) ? null : Math.round(v);
     if (chips === p.cashout_chips) { render(); return; }
-    mutate('set_cashout', { p_game_player_id: p.id, p_chips: chips });
+    change(function () { p.cashout_chips = chips; });
   });
 
-  // The old reset wiped local state; now the abandoned game is kept as cancelled (never counted) and a fresh one starts.
   elReset.addEventListener('click', function () {
     if (armed !== 'reset') { arm('reset'); return; }
     disarm();
-    var hadPlayers = app.game && app.game.players.length;
-    (hadPlayers ? mutate('cancel_game', {}) : Promise.resolve()).then(newGame);
+    newGame();
   });
-  async function newGame() {
+  function newGame() {
     hideAlert();
-    setSave('saving');
-    try {
-      await chain;
-      await startGame();
-      app.preview = null; app.justSettled = null; copied = false;
-      setSave('idle');
-    } catch (e) { setSave('error', errMsg(e)); }
+    app.game = blankGame();
+    app.preview = null; app.justSettled = null; copied = false;
+    saveLocal();
     if (location.hash !== '#/game' && location.hash !== '') location.hash = '#/game';
     render();
     window.scrollTo(0, 0);
@@ -1147,7 +1035,6 @@
   });
 
   elFinish.addEventListener('click', async function () {
-    await chain; // let any cash-out still saving land first
     if (!app.game || !app.game.players.length) {
       openModal({ title: 'No players yet', body: '<p>Add at least one player before you finish the game.</p>', canForce: false });
       return;
@@ -1169,34 +1056,40 @@
     window.scrollTo(0, 0);
   });
 
-  // Nothing is written to history until this runs. settle_game is idempotent, so retrying after a
-  // dropped connection returns the already-saved game rather than recording it twice.
+  // Nothing is written to history until this runs. The game id was made on this phone when the game
+  // started, so retrying after a dropped connection returns the already-saved game instead of a duplicate.
   async function confirmSettle() {
-    if (app.confirming || !app.game) return;
+    if (app.confirming || !app.game.players.length) return;
+    if (!sb) { showAlert('Can\'t save to history while the database is unreachable. Your game is still on this phone; try again when you\'re back online.'); return; }
     app.confirming = true;
     hideAlert();
     render();
-    await chain;
-    var g = app.game && app.game.game;
-    if (!g) { app.confirming = false; render(); return; }
-    var r = await sb.rpc('settle_game', { p_game_id: g.id, p_version: g.version, p_force: !!(app.preview && app.preview.force) });
+    var g = app.game;
+    var r = await sb.rpc('record_game', {
+      p_game_id: g.game.id,
+      p_started_at: g.game.started_at,
+      p_force: !!(app.preview && app.preview.force),
+      p_rows: g.players.map(function (p) {
+        return { player_id: p.player_id, buyin_count: p.buyin_count, cashout_chips: p.cashout_chips };
+      })
+    });
     app.confirming = false;
     if (r.error) {
       var m = r.error.message;
-      if (m === 'chip_mismatch' || m === 'stale_game' || m === 'no_players' || m === 'game_not_active') {
+      if (m === 'chip_mismatch' || m === 'no_players' || m === 'player_not_found') {
         app.preview = null;
-        showAlert(errMsg(r.error));
-        await refreshGame();
+        showAlert('The game was NOT saved: ' + errMsg(r.error));
       } else {
-        showAlert('The game was NOT saved yet: ' + errMsg(r.error) + ' It\'s safe to press Confirm again.');
+        showAlert('The game was NOT saved yet: ' + errMsg(r.error) + ' Your game is still on this phone, and it\'s safe to press Confirm again.');
       }
       render();
       return;
     }
     app.justSettled = r.data;
     app.preview = null;
-    app.game = null;
     app.stats = null;
+    app.game = blankGame();
+    saveLocal();
     copied = false;
     render();
     window.scrollTo(0, 0);
@@ -1372,17 +1265,10 @@
       }
     }
 
-    elReset.textContent = armed === 'reset' ? 'Tap again to discard this game' : 'Start a new game';
+    elReset.textContent = armed === 'reset' ? 'Tap again to clear everything' : 'Start a new game';
     elReset.className = armed === 'reset' ? 'btn danger-armed' : 'btn ghost';
     if (combo.open) renderOptions();
   }
-  function renderNoGame() {
-    elSettleView.innerHTML = '<section class="hero settle-hero"><p class="over">Between games</p><h1>No game in progress</h1></section>' +
-      '<div class="settle-actions">' +
-      (isAdmin() ? '<button class="btn big" id="newGameBtn" type="button">Start new game</button>' : '') +
-      '<a class="btn ghost" href="#/history">See past games</a></div>';
-  }
-
   // --- rendering: leaderboard, history, player
   function statsGate() {
     if (app.statsError && !app.stats) {
@@ -1543,7 +1429,6 @@
 
   function render() {
     if (!app.groupId) return;
-    renderAccount();
     var name = app.route.name, tab = TAB_OF[name] || 'game';
     elTabs.querySelectorAll('a[data-tab]').forEach(function (a) {
       if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -1552,9 +1437,6 @@
       if (app.justSettled) {
         showOnly(elSettleView);
         elSettleView.innerHTML = sheetHTML(sheetFromState(app.justSettled, true), 'saved');
-      } else if (!app.game) {
-        showOnly(elSettleView);
-        renderNoGame();
       } else if (app.preview && app.game.players.length) {
         showOnly(elSettleView);
         elSettleView.innerHTML = sheetHTML(sheetFromState(app.game, false), 'preview');
@@ -1575,18 +1457,14 @@
 
   // --- start
   app.route = parseRoute();
-  if (!window.supabase || !CFG.supabaseUrl || !CFG.supabaseKey) {
-    elBoot.innerHTML = '<div class="empty">Couldn\'t load the database connection. Check your internet connection and config.js, then reload.</div>';
-    return;
+  app.groupId = CFG.groupId || '00000000-0000-0000-0000-000000000001';
+  app.role = 'admin';
+  if (window.supabase && CFG.supabaseUrl && CFG.supabaseKey) {
+    sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
   }
-  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-    // Implicit flow so a sign-in link opened on a different device or browser still works.
-    auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  sb.auth.onAuthStateChange(function (event, session) {
-    // Supabase warns against awaiting other client calls inside this callback, so defer.
-    setTimeout(function () { onSession(session); }, 0);
-  });
+  boot();
 })();
 </script>
 </body>

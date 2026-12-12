@@ -3,28 +3,36 @@
 A single-page tracker for a home poker game: buy-ins, rebuys, cash-outs in chips and "who pays who", with a shared player list, permanent game history and an all-time leaderboard.
 
 - **Frontend:** plain `index.html` (no build step), hosted on Netlify. `config.js` holds the Supabase URL and publishable key.
-- **Backend:** Supabase (Postgres + Auth). Everything lives in `supabase/migrations/`.
+- **Backend:** Supabase (Postgres). Everything lives in `supabase/migrations/`.
 
 ## How it works
 
+The app is **open**: there's no sign-in, and anyone with the link can use it.
+
 | Piece | Where |
 | --- | --- |
-| Players, games, participants | tables `players`, `games`, `game_players` |
-| Who may sign in and what they can do | `group_members` + Row Level Security on every table |
-| All game changes (add, rebuy, undo, cash-out, remove, settle, discard) | Postgres functions such as `settle_game`, called with `supabase.rpc` |
+| The game being played | only on the phone running it (`localStorage` key `poker-buyin-tracker-v2`), like the original app |
+| Player list | table `players`, shared, readable and editable by anyone with the link |
+| Finished games | tables `games` + `game_players`, written once by the `record_game` function when you press **Confirm & save game** |
 | Leaderboard / history | views `leaderboard`, `game_summaries`, `settled_results` |
 
-Key guarantees, enforced in the database rather than the page:
+What that means in practice:
 
-- Signed-out visitors can't read or write anything. Signed-in users only see their own group.
-- There's at most one active game per group.
-- A player can't be in the same game twice. Player names are unique ignoring case and extra spaces, among active players.
-- Settling is one transaction that computes the totals itself, never trusting numbers sent by the page. It's idempotent, so retrying returns the already-saved result.
-- Settled and discarded games can't be edited.
-- Every game change quotes the game's `version`. A device working from an old copy gets a "changed on another device" error instead of overwriting newer data.
+- Buy-ins, rebuys and cash-outs save to the phone instantly and don't need a connection. Refreshing or closing the tab keeps the game. Clearing the browser's data, or switching phones, loses it.
+- Nothing reaches the history until you press **Confirm & save game**. If two phones both track and confirm the same night, the history gets two entries.
+- Pressing Confirm again on the same phone, for example after a dropped connection, is safe. The game has an id made on the phone, so the database returns the already-saved game instead of a second copy.
+
+Guarantees enforced in the database, for everyone:
+
+- Nobody can write `games` or `game_players` directly. `record_game` is the only way in.
+- `record_game` works out every total itself from buy-in counts and chip cash-outs, never trusting amounts sent by the page.
+- `record_game` saves the whole game or nothing. A chip mismatch (unless "Settle anyway" was used), an unknown player or the same player listed twice means nothing is saved.
+- Settled games can't be edited.
+- Players can't be hard-deleted, only deactivated. Player names are unique ignoring case and extra spaces, among active players.
 - "Settle anyway" stores `force_settled = true` and the chip discrepancy.
-- "Start a new game" during a game marks it `cancelled`. It stays in the database but never counts in results.
-- Payment transfers are rebuilt from the stored per-player results in `seat_order`, using the same rule as before: losers pay the biggest winner, and the biggest winner pays the other winners.
+- Each game stores the players' names as they were at the time, plus their seat order. Payment transfers are rebuilt from these with the same rule as before: losers pay the biggest winner, and the biggest winner pays the other winners.
+
+Because it's open, anyone who has the link (or finds the public key in this repo) could add fake games or rename players. If that ever matters, see "Locking it down" below.
 
 ## One-time Supabase setup
 
@@ -41,39 +49,28 @@ Key guarantees, enforced in the database rather than the page:
    supabase db push
    ```
 
-3. **Authentication → URL Configuration**:
-   - Site URL: your Netlify URL, e.g. `https://peppy-pie-42e239.netlify.app`.
-   - Redirect URLs:
-     - `https://peppy-pie-42e239.netlify.app/**`
-     - `https://deploy-preview-*--peppy-pie-42e239.netlify.app/**`, if you use deploy previews
-     - `http://localhost:8000/**`, for local development
-4. **Authentication → Sign In / Providers**:
-   - Leave Email enabled.
-   - Turn **off** "Allow new users to sign up". The app also asks Supabase never to create users from the sign-in form, so only invited emails can sign in.
-5. Put your project URL and **publishable** key in `config.js`. Never use the secret / service-role key.
+3. Put your project URL and **publishable** key in `config.js`. Never use the secret / service-role key.
 
-## Adding and removing people who can use the app
+No auth settings are needed. Under **Authentication → Sign In / Providers** you can turn off "Allow new users to sign up", since nothing uses accounts.
 
-Poker *players* don't need accounts. Only people who run the tracker do.
+## Fixing a bad game in the history
 
-1. Invite them: **Authentication → Users → Invite user**, then enter their email.
-2. Once they've accepted, add them to the group in the SQL editor:
+Settled games can't be edited through the app. To remove one, for example a duplicate from two phones, run this in the SQL editor using the game's id. The id is in the address bar on its History page, after `#/history/`:
 
-   ```sql
-   insert into public.group_members (group_id, user_id, role)
-   select '00000000-0000-0000-0000-000000000001', id, 'admin'
-   from auth.users where email = 'person@example.com';
-   ```
+```sql
+begin;
+alter table public.games disable trigger games_guard;
+alter table public.game_players disable trigger game_players_guard;
+delete from public.game_players where game_id = '<game id>';
+delete from public.games where id = '<game id>';
+alter table public.game_players enable trigger game_players_guard;
+alter table public.games enable trigger games_guard;
+commit;
+```
 
-   `admin` can manage games and players. `member` can only view.
-3. To remove someone, delete their row:
+## Locking it down
 
-   ```sql
-   delete from public.group_members
-   where user_id = (select id from auth.users where email = 'person@example.com');
-   ```
-
-   Also delete the user under **Authentication → Users** if they shouldn't be able to sign in at all.
+Before `supabase/migrations/20261213000000_open_access.sql`, the app required an emailed sign-in link and a row in `group_members`. To go back to that, restore the membership checks in `private.is_group_member` / `private.is_group_admin` from the first migration, revoke the `anon` grants that migration added, and bring back the sign-in screen from git history.
 
 ## Local development
 
@@ -83,17 +80,25 @@ Any static file server works, for example:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Make sure `http://localhost:8000/**` is in the Supabase redirect URLs so the sign-in link comes back here.
+Then open http://localhost:8000.
 
 ## Tests
 
-`supabase/tests/rls_and_settlement.sql` checks access rules, every game function, settlement (including the chip check, force-settle and retries), and the leaderboard maths. It runs inside a transaction and rolls back, so it leaves no data behind:
+`supabase/tests/rls_and_settlement.sql` runs as a visitor who isn't signed in. It checks:
+
+- what can and can't be written directly
+- `record_game`: bad submissions saving nothing, the chip check and force-settle, and retries
+- that settled games are immutable
+- renaming and deactivating players
+- the leaderboard maths
+
+It runs inside a transaction and rolls back, so it leaves no data behind:
 
 ```bash
 supabase db query --remote -f supabase/tests/rls_and_settlement.sql
 ```
 
-No output except the final `set_config` row means every assertion passed. A failure aborts with the failing message.
+No error output means every assertion passed. A failure aborts with the failing message.
 
 ## Deploying (Netlify)
 
@@ -107,4 +112,4 @@ No environment variables are needed, because `config.js` contains only public va
 
 ## Old browser data
 
-Before this version, the current game was saved only in that browser's `localStorage` under `poker-buyin-tracker-v1`. The new app doesn't import or delete it. Past games were never stored by the old app, so they can't be rebuilt.
+The very first version of the app kept its game under `poker-buyin-tracker-v1`. This version uses a new key and leaves the old one alone. That old data isn't imported, and past games were never stored by the old app, so they can't be rebuilt.
