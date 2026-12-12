@@ -11,14 +11,6 @@ insert into auth.users (id, aud, role, email) values
 insert into public.group_members (group_id, user_id, role) values
   ('00000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'admin');
 
--- Week boundaries: Sunday 23:59:59 vs Monday 00:00:30 in Sydney (AEDT, UTC+11).
-do $$ begin
-  assert date_trunc('week', '2026-12-13 12:59:59+00'::timestamptz at time zone 'Australia/Sydney')::date = '2026-12-07',
-    'Sunday 23:59:59 Sydney should be in week of Mon 7 Dec';
-  assert date_trunc('week', '2026-12-13 13:00:30+00'::timestamptz at time zone 'Australia/Sydney')::date = '2026-12-14',
-    'Monday 00:00:30 Sydney should start week of Mon 14 Dec';
-end $$;
-
 -- ---- anon: no access at all
 set local role anon;
 do $$ begin
@@ -228,9 +220,7 @@ begin
   s := public.cancel_game((s->'game'->>'id')::uuid, (s->'game'->>'version')::int);
   assert s->'game'->>'status' = 'cancelled', 'game cancelled';
   assert (select count(*) from public.game_summaries) = 2, 'only settled games in history';
-  assert (select games_count from public.weekly_summaries) = 2, 'both games in this week';
-  assert (select week_net from public.weekly_player_results where player_id = a) = 35, 'weekly net = sum of game nets';
-  assert (select buyin_volume from public.weekly_summaries) = 80, 'week buy-in volume: 60 + 20';
+  assert (select sum(buyin_volume) from public.game_summaries) = 80, 'history buy-in volume: 60 + 20';
 
   raise notice 'ALL TESTS PASSED';
 end $$;

@@ -1,6 +1,6 @@
 # Poker buy-in tracker
 
-A single-page tracker for a home poker game: buy-ins, rebuys, cash-outs in chips and "who pays who", with a shared player list, permanent game history, an all-time leaderboard and Monday–Sunday weekly results (Sydney time).
+A single-page tracker for a home poker game: buy-ins, rebuys, cash-outs in chips and "who pays who", with a shared player list, permanent game history and an all-time leaderboard.
 
 - **Frontend:** plain `index.html` (no build step), hosted on Netlify. `config.js` holds the Supabase URL and publishable key.
 - **Backend:** Supabase (Postgres + Auth). Everything lives in `supabase/migrations/`.
@@ -12,7 +12,7 @@ A single-page tracker for a home poker game: buy-ins, rebuys, cash-outs in chips
 | Players, games, participants | tables `players`, `games`, `game_players` |
 | Who may sign in and what they can do | `group_members` + Row Level Security on every table |
 | All game changes (add, rebuy, undo, cash-out, remove, settle, discard) | Postgres functions such as `settle_game`, called with `supabase.rpc` |
-| Leaderboard / weekly / history | views `leaderboard`, `weekly_player_results`, `weekly_summaries`, `game_summaries`, `settled_results` |
+| Leaderboard / history | views `leaderboard`, `game_summaries`, `settled_results` |
 
 Key guarantees, enforced in the database rather than the page:
 
@@ -87,7 +87,7 @@ Then open http://localhost:8000. Make sure `http://localhost:8000/**` is in the 
 
 ## Tests
 
-`supabase/tests/rls_and_settlement.sql` checks access rules, every game function, settlement (including the chip check, force-settle and retries), leaderboard and weekly maths, and Sydney week boundaries. It runs inside a transaction and rolls back, so it leaves no data behind:
+`supabase/tests/rls_and_settlement.sql` checks access rules, every game function, settlement (including the chip check, force-settle and retries), and the leaderboard maths. It runs inside a transaction and rolls back, so it leaves no data behind:
 
 ```bash
 supabase db query --remote -f supabase/tests/rls_and_settlement.sql

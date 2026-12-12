@@ -333,7 +333,7 @@
   nav.tabs ul {
     list-style: none; margin: 0 auto; padding: 8px 12px;
     max-width: 720px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   }
   nav.tabs a {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -421,8 +421,6 @@
   .mini .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
   .mini .who a { color: inherit; }
   .mini .num { white-space: nowrap; font-weight: 800; }
-  .weeknav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 0; }
-  .weeknav .field { flex: 1 1 220px; }
   .tag-pill {
     display: inline-block; font-size: .78rem; font-weight: 800;
     border: 2px solid var(--deep); border-radius: 999px; padding: 1px 8px;
@@ -458,7 +456,6 @@
   <ul>
     <li><a href="#/game" data-tab="game"><span class="ico" aria-hidden="true">🎲</span><span class="long">Current game</span><span class="short">Game</span></a></li>
     <li><a href="#/leaderboard" data-tab="leaderboard"><span class="ico" aria-hidden="true">🏆</span><span class="long">Leaderboard</span><span class="short">Leaders</span></a></li>
-    <li><a href="#/weekly" data-tab="weekly"><span class="ico" aria-hidden="true">📅</span><span class="long">Weekly results</span><span class="short">Weekly</span></a></li>
     <li><a href="#/history" data-tab="history"><span class="ico" aria-hidden="true">📜</span><span class="long">History</span><span class="short">History</span></a></li>
   </ul>
 </nav>
@@ -528,8 +525,6 @@
   var CFG = window.POKER_CONFIG || {};
   var TZ = 'Australia/Sydney';
   var AVATARS = ['🗿', '💀', '🧠', '🔥', '🥶', '😭', '🐸', '🍅', '👽', '🤡', '🦧', '🫠'];
-  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   // --- formatting. Amounts are handled as integer cents so display maths never drifts;
   // the database's settle_game is the authority for saved results.
@@ -565,17 +560,6 @@
       timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
       hour: 'numeric', minute: '2-digit'
     });
-  }
-  // week_start arrives as a plain YYYY-MM-DD (already a Sydney-local Monday), so do date maths in UTC.
-  function weekLabel(ws) {
-    var p = ws.split('-').map(Number);
-    var a = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
-    var b = new Date(a.getTime() + 6 * 864e5);
-    function f(d, yr) {
-      return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MO[d.getUTCMonth()] + (yr ? ' ' + d.getUTCFullYear() : '');
-    }
-    var sameYear = a.getUTCFullYear() === b.getUTCFullYear();
-    return f(a, !sameYear) + ' – ' + f(b, true);
   }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
@@ -780,11 +764,9 @@
       fetchAll('leaderboard', [['rank', true], ['name', true], ['player_id', true]]),
       fetchAll('game_summaries', [['settled_at', false], ['game_id', true]]),
       fetchAll('settled_results', [['settled_at', false], ['seat_order', true], ['game_player_id', true]]),
-      fetchAll('weekly_summaries', [['week_start', false]]),
-      fetchAll('weekly_player_results', [['week_start', false], ['rank', true], ['name', true], ['player_id', true]]),
       loadPlayers()
     ]).then(function (res) {
-      app.stats = { leaderboard: res[0], games: res[1], results: res[2], weeks: res[3], weekly: res[4] };
+      app.stats = { leaderboard: res[0], games: res[1], results: res[2] };
       app.statsError = null;
     }, function (e) {
       app.statsError = errMsg(e);
@@ -945,13 +927,12 @@
     var parts = location.hash.replace(/^#\/?/, '').split('/');
     switch (parts[0]) {
       case 'leaderboard': return { name: 'leaderboard' };
-      case 'weekly': return { name: 'weekly', week: /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') ? parts[1] : null };
       case 'history': return parts[1] ? { name: 'gamedetail', id: parts[1] } : { name: 'history' };
       case 'player': return parts[1] ? { name: 'player', id: parts[1] } : { name: 'leaderboard' };
       default: return { name: 'current' };
     }
   }
-  var TAB_OF = { current: 'game', leaderboard: 'leaderboard', player: 'leaderboard', weekly: 'weekly', history: 'history', gamedetail: 'history' };
+  var TAB_OF = { current: 'game', leaderboard: 'leaderboard', player: 'leaderboard', history: 'history', gamedetail: 'history' };
   window.addEventListener('hashchange', function () {
     app.route = parseRoute();
     disarm();
@@ -1285,7 +1266,7 @@
     if (mode === 'preview') {
       h += '<p class="warn">Not saved yet. Check the payments below, then press <strong>Confirm &amp; save game</strong> to record this game in the history.</p>';
     } else if (mode === 'saved') {
-      h += '<p class="ok-note">Saved to history ✓ The leaderboard and weekly results now include this game.</p>';
+      h += '<p class="ok-note">Saved to history ✓ The leaderboard now includes this game.</p>';
     }
     if (sheet.diff !== 0) {
       h += '<p class="warn">' + (mode === 'preview'
@@ -1295,7 +1276,7 @@
       h += '<p class="ok-note">Chip check passed ✓ Cash-outs matched the ' + sheet.potChips.toLocaleString() + ' chips bought in.</p>';
     }
     if (mode === 'history') {
-      h += '<p class="muted-p">Week of ' + esc(weekLabel(weekStartOf(sheet.gameId))) + ' · pot ' + cm(sheet.pot) + '</p>';
+      h += '<p class="muted-p">Pot ' + cm(sheet.pot) + '</p>';
     }
 
     if (!t.length) {
@@ -1402,11 +1383,7 @@
       '<a class="btn ghost" href="#/history">See past games</a></div>';
   }
 
-  // --- rendering: leaderboard, weekly, history, player
-  function weekStartOf(gameId) {
-    var g = app.stats && app.stats.games.find(function (x) { return x.game_id === gameId; });
-    return g ? g.week_start : '';
-  }
+  // --- rendering: leaderboard, history, player
   function statsGate() {
     if (app.statsError && !app.stats) {
       return '<div class="empty"><p>Couldn\'t load results: ' + esc(app.statsError) + '</p><button class="btn" type="button" id="retryStats">Try again</button></div>';
@@ -1463,74 +1440,11 @@
       : 'Nobody won';
     return '<li><a class="card cardlink" href="#/history/' + esc(g.game_id) + '">' +
       '<div class="card-title">' + esc(fmtDateTime(g.settled_at)) + '</div>' +
-      '<div class="card-sub">Week of ' + esc(weekLabel(g.week_start)) + '</div>' +
       '<div class="card-sub">' + plural(g.player_count, 'player', 'players') + ' · ' + cm(toCents(g.buyin_volume)) + ' bought in</div>' +
       '<div style="margin-top:6px;font-weight:700">' + top + '</div>' +
       (g.force_settled ? '<div class="card-sub">⚠ Settled anyway, chips off by ' + signedChips(g.chip_discrepancy) + '</div>' : '') +
       '</a></li>';
   }
-  function weekRanking(ws) {
-    var rows = app.stats.weekly.filter(function (r) { return r.week_start === ws; });
-    return '<ul class="mini">' + rows.map(function (r) {
-      var net = toCents(r.week_net);
-      return '<li><span class="num" aria-label="Rank ' + r.rank + '">#' + r.rank + '</span>' +
-        '<span class="who"><a href="#/player/' + esc(r.player_id) + '">' + esc(r.name) + '</a> <span class="muted">· ' + plural(r.games_played, 'game', 'games') + '</span></span>' +
-        '<span class="num ' + netCls(net) + '">' + signed(net) + '</span></li>';
-    }).join('') + '</ul>';
-  }
-  function renderWeekly() {
-    var h = '<h1 class="page-title">Weekly results</h1><p class="hint">Weeks run Monday to Sunday, Sydney time. A game counts in the week it was settled.</p>';
-    var gate = statsGate();
-    if (gate) return h + gate;
-    var weeks = app.stats.weeks;
-    if (!weeks.length) return h + noGamesYet();
-    var idx = 0;
-    if (app.route.week) {
-      idx = weeks.findIndex(function (w) { return w.week_start === app.route.week; });
-      if (idx < 0) {
-        return h + '<div class="empty">No games were settled in the week of ' + esc(weekLabel(app.route.week)) + '. <a href="#/weekly">Go to the latest week</a>.</div>';
-      }
-    }
-    var w = weeks[idx];
-    h += '<div class="weeknav">' +
-      '<button class="btn ghost" type="button" data-week="' + (weeks[idx + 1] ? weeks[idx + 1].week_start : '') + '"' + (weeks[idx + 1] ? '' : ' disabled') + '>← Older</button>' +
-      '<label class="sr" for="weekPick">Choose a week</label>' +
-      '<select class="field" id="weekPick">' + weeks.map(function (x, i) {
-        return '<option value="' + x.week_start + '"' + (i === idx ? ' selected' : '') + '>' + esc(weekLabel(x.week_start)) + '</option>';
-      }).join('') + '</select>' +
-      '<button class="btn ghost" type="button" data-week="' + (idx > 0 ? weeks[idx - 1].week_start : '') + '"' + (idx > 0 ? '' : ' disabled') + '>Newer →</button>' +
-      '</div>';
-    h += '<h2>' + esc(weekLabel(w.week_start)) + (idx === 0 ? ' <span class="tag-pill">latest</span>' : '') + '</h2>' +
-      '<p class="hint">' + plural(w.games_count, 'game', 'games') + ' settled · ' + cm(toCents(w.buyin_volume)) + ' bought in</p>' +
-      '<div class="card">' + weekRanking(w.week_start) + '</div>';
-    var games = app.stats.games.filter(function (g) { return g.week_start === w.week_start; });
-    h += '<h2>Games this week</h2><ul class="cards">' + games.map(function (g) {
-      var rows = app.stats.results.filter(function (r) { return r.game_id === g.game_id; })
-        .sort(function (a, b) { return toCents(b.net_result) - toCents(a.net_result) || a.seat_order - b.seat_order; });
-      return '<li><a class="card cardlink" href="#/history/' + esc(g.game_id) + '">' +
-        '<div class="card-title">' + esc(fmtDateTime(g.settled_at)) + '</div>' +
-        '<div class="card-sub">' + plural(g.player_count, 'player', 'players') + ' · ' + cm(toCents(g.buyin_volume)) + ' bought in' +
-        (g.force_settled ? ' · ⚠ chips off by ' + signedChips(g.chip_discrepancy) : '') + '</div>' +
-        '<ul class="mini">' + rows.map(function (r) {
-          var net = toCents(r.net_result);
-          return '<li><span class="who">' + esc(r.player_name_snapshot) + '</span><span class="num ' + netCls(net) + '">' + signed(net) + '</span></li>';
-        }).join('') + '</ul></a></li>';
-    }).join('') + '</ul>';
-
-    h += '<h2>All weeks</h2><ul class="cards">' + weeks.map(function (x) {
-      return '<li class="card"><a class="card-title" style="color:inherit" href="#/weekly/' + x.week_start + '">' + esc(weekLabel(x.week_start)) + '</a>' +
-        '<div class="card-sub">' + plural(x.games_count, 'game', 'games') + ' · ' + cm(toCents(x.buyin_volume)) + ' bought in</div>' +
-        weekRanking(x.week_start) + '</li>';
-    }).join('') + '</ul>';
-    return h;
-  }
-  elPage.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-week]');
-    if (b && b.dataset.week) location.hash = '#/weekly/' + b.dataset.week;
-  });
-  elPage.addEventListener('change', function (e) {
-    if (e.target.id === 'weekPick') location.hash = '#/weekly/' + e.target.value;
-  });
 
   function renderHistory() {
     var h = '<h1 class="page-title">History</h1><p class="hint">Every settled game, newest first.</p>';
@@ -1581,12 +1495,6 @@
         statItem('Bought in', cm(toCents(lb.total_buyin))) +
         statItem('Cashed out', cm(toCents(lb.total_cashout))) +
         '</dl></div>';
-      var weeks = app.stats.weekly.filter(function (r) { return r.player_id === id; });
-      h += '<h2>By week</h2><div class="card"><ul class="mini">' + weeks.map(function (r) {
-        var net = toCents(r.week_net);
-        return '<li><span class="who"><a href="#/weekly/' + r.week_start + '">' + esc(weekLabel(r.week_start)) + '</a> <span class="muted">· ' + plural(r.games_played, 'game', 'games') + '</span></span>' +
-          '<span class="num ' + netCls(net) + '">' + signed(net) + '</span></li>';
-      }).join('') + '</ul></div>';
       var games = app.stats.results.filter(function (r) { return r.player_id === id; })
         .sort(function (a, b) { return new Date(a.settled_at) - new Date(b.settled_at); });
       h += '<h2>Games</h2><p class="hint">Oldest first.</p><ul class="cards">' + games.map(function (r) {
@@ -1660,7 +1568,6 @@
     showOnly(elPage);
     elPage.innerHTML =
       name === 'leaderboard' ? renderLeaderboard()
-      : name === 'weekly' ? renderWeekly()
       : name === 'history' ? renderHistory()
       : name === 'gamedetail' ? renderGameDetail()
       : renderPlayer();
