@@ -323,6 +323,128 @@
     .pot.pop, .modal-card { animation: none; }
     .btn { transition: none; }
   }
+
+  /* Navigation */
+  nav.tabs {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--bg);
+    border-bottom: 3px solid var(--deep);
+  }
+  nav.tabs ul {
+    list-style: none; margin: 0 auto; padding: 8px 12px;
+    max-width: 720px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  nav.tabs a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 48px; padding: 6px 4px;
+    border: 3px solid var(--bd); border-radius: 12px;
+    background: var(--card); color: var(--ink);
+    text-decoration: none; text-align: center;
+    font-weight: 800; font-size: .78rem; line-height: 1.1;
+    box-shadow: 3px 3px 0 var(--shadow);
+    overflow-wrap: anywhere;
+  }
+  nav.tabs a[aria-current="page"] { background: var(--lime); color: var(--deep); border-color: var(--deep); }
+  nav.tabs .ico { font-size: 1.15rem; }
+  nav.tabs .long { display: none; }
+  @media (min-width: 560px) {
+    nav.tabs a { flex-direction: row; gap: 6px; font-size: .92rem; }
+    nav.tabs .long { display: inline; }
+    nav.tabs .short { display: none; }
+  }
+
+  /* Add-player combobox */
+  .combo { position: relative; flex: 1 1 180px; }
+  .combo .field { width: 100%; }
+  .options {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+    list-style: none; margin: 0; padding: 6px;
+    background: var(--card); color: var(--ink);
+    border: 3px solid var(--bd); border-radius: 12px;
+    box-shadow: 5px 5px 0 var(--shadow);
+    max-height: 280px; overflow-y: auto;
+  }
+  .options li {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 8px 12px;
+    border-radius: 8px; cursor: pointer; font-weight: 700;
+  }
+  .options li[aria-selected="true"] { background: var(--yellow); color: var(--deep); }
+  .options li.create { border-top: 2px dashed var(--bd); }
+  .options li.create:first-child { border-top: 0; }
+  .options li[aria-disabled="true"] { opacity: .55; cursor: default; }
+  .options li.note { cursor: default; color: var(--muted); font-weight: 500; }
+  .options .tag { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--muted); }
+
+  /* Status, alerts and generic cards */
+  .status { margin: 12px 0 0; min-height: 22px; font-weight: 700; font-size: .9rem; color: var(--muted); }
+  .status.err { color: var(--neg); }
+  .alert {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    background: var(--pink); color: #fff;
+    border: 3px solid var(--deep); border-radius: 12px;
+    padding: 10px 14px; margin: 0 0 16px; font-weight: 700;
+  }
+  .alert .btn { min-height: 36px; padding: 4px 12px; flex-shrink: 0; }
+  .card {
+    background: var(--card); color: var(--ink);
+    border: 3px solid var(--bd); border-radius: 16px;
+    padding: 14px 16px; box-shadow: 5px 5px 0 var(--shadow);
+  }
+  ul.cards { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+  a.cardlink { display: block; color: inherit; text-decoration: none; }
+  a.cardlink:hover .card-title, a.cardlink:focus-visible .card-title { text-decoration: underline; }
+  .card-title { font: 400 1.1rem var(--display); overflow-wrap: anywhere; }
+  .card-sub { color: var(--muted); font: 500 .9rem var(--body); margin-top: 2px; }
+  .page-title { font: 400 1.9rem var(--display); margin: 6px 0 4px; text-shadow: 2px 2px 0 var(--pink); overflow-wrap: anywhere; }
+  .backlink { display: inline-block; margin: 0 0 6px; padding: 8px 0; font-weight: 700; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .amt-pos { color: var(--pos); }
+  .amt-neg { color: var(--neg); }
+  .net { font: 400 1.25rem var(--display); white-space: nowrap; }
+  .lb-top { display: flex; align-items: center; gap: 12px; }
+  .rank {
+    min-width: 46px; text-align: center;
+    font: 400 1.1rem var(--display);
+    background: var(--yellow); color: var(--deep);
+    border: 2px solid var(--deep); border-radius: 10px; padding: 4px 6px;
+  }
+  .lb-name { flex: 1; min-width: 0; font: 400 1.1rem var(--display); overflow-wrap: anywhere; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin: 12px 0 0; }
+  .stats div { min-width: 0; }
+  .stats dt { color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .stats dd { margin: 0; font-weight: 800; }
+  @media (max-width: 420px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .mini { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .mini li { display: flex; align-items: baseline; gap: 10px; }
+  .mini .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+  .mini .who a { color: inherit; }
+  .mini .num { white-space: nowrap; font-weight: 800; }
+  .weeknav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 0; }
+  .weeknav .field { flex: 1 1 220px; }
+  .tag-pill {
+    display: inline-block; font-size: .78rem; font-weight: 800;
+    border: 2px solid var(--deep); border-radius: 999px; padding: 1px 8px;
+    background: var(--yellow); color: var(--deep);
+  }
+  .ok-note {
+    background: var(--lime); color: var(--deep);
+    border: 3px solid var(--deep); border-radius: 12px;
+    padding: 10px 14px; margin: 16px 0 0; font-weight: 700; font-size: .95rem;
+  }
+  .inline-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .inline-form .field { flex: 1 1 180px; }
+  .signin { max-width: 460px; margin: 24px auto 0; }
+  .signin form { display: grid; gap: 12px; margin-top: 12px; }
+  .signin label { font-weight: 700; }
+  .account { margin-top: 32px; text-align: center; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+  .linkbtn {
+    background: none; border: 0; padding: 8px 4px; min-height: 44px;
+    color: var(--ink); font: 700 .85rem var(--body); text-decoration: underline; cursor: pointer;
+  }
+  ul.score .sname a { color: inherit; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -332,8 +454,25 @@
   </div>
 </div>
 
+<nav class="tabs" id="tabs" aria-label="Main" hidden>
+  <ul>
+    <li><a href="#/game" data-tab="game"><span class="ico" aria-hidden="true">🎲</span><span class="long">Current game</span><span class="short">Game</span></a></li>
+    <li><a href="#/leaderboard" data-tab="leaderboard"><span class="ico" aria-hidden="true">🏆</span><span class="long">Leaderboard</span><span class="short">Leaders</span></a></li>
+    <li><a href="#/weekly" data-tab="weekly"><span class="ico" aria-hidden="true">📅</span><span class="long">Weekly results</span><span class="short">Weekly</span></a></li>
+    <li><a href="#/history" data-tab="history"><span class="ico" aria-hidden="true">📜</span><span class="long">History</span><span class="short">History</span></a></li>
+  </ul>
+</nav>
+
 <div class="wrap">
-  <div id="gameView">
+  <div class="alert" id="alert" role="alert" hidden>
+    <span id="alertText"></span>
+    <button class="btn ghost" id="alertClose" type="button">Dismiss</button>
+  </div>
+
+  <div id="bootView"><div class="empty">Loading…</div></div>
+  <div id="authView" hidden></div>
+
+  <div id="gameView" hidden>
     <section class="hero" aria-label="Session total">
       <p class="pot-label">Total pot</p>
       <div class="pot" id="pot" aria-live="polite">$0</div>
@@ -342,24 +481,32 @@
       <span class="sticker s1" aria-hidden="true">NO CAP</span>
       <span class="sticker s2" aria-hidden="true">AURA +9999</span>
     </section>
+    <p class="status" id="saveStatus" role="status" aria-live="polite"></p>
 
     <h2>Players</h2>
-    <p class="hint">Every buy-in and rebuy is $20, which is 2,000 chips. Enter cash-outs in chips; a blank cash-out counts as 0. A new player's first buy-in goes on the pot straight away.</p>
+    <p class="hint">Every buy-in and rebuy is $20, which is 2,000 chips. Enter cash-outs in chips; a blank cash-out counts as 0. A new player's first buy-in goes on the pot straight away. Pick a regular from the list, or type a new name to create a player.</p>
     <div class="add">
-      <input id="newName" class="field" type="text" placeholder="Player name" aria-label="Player name" maxlength="40" autocomplete="off">
-      <button class="btn" id="addBtn">Add player</button>
+      <div class="combo">
+        <input id="newName" class="field" type="text" placeholder="Search or add a player" maxlength="40" autocomplete="off"
+          role="combobox" aria-label="Player name" aria-autocomplete="list" aria-expanded="false" aria-controls="playerOptions">
+        <ul class="options" id="playerOptions" role="listbox" aria-label="Players" hidden></ul>
+      </div>
+      <button class="btn" id="addBtn" type="button">Add player</button>
     </div>
     <ul class="players" id="players"></ul>
 
     <div class="finish">
-      <button class="btn big" id="finishBtn">Finish game 🏁</button>
+      <button class="btn big" id="finishBtn" type="button">Finish game 🏁</button>
     </div>
     <div class="footer">
-      <button class="btn ghost" id="resetBtn">Start a new game</button>
+      <button class="btn ghost" id="resetBtn" type="button">Start a new game</button>
     </div>
   </div>
 
   <div id="settleView" hidden></div>
+  <div id="pageView" hidden></div>
+
+  <div class="account" id="account" hidden></div>
 </div>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -368,91 +515,116 @@
     <h3 id="modalTitle">The chips don't add up</h3>
     <div id="modalBody"></div>
     <div class="modal-actions">
-      <button class="btn" id="modalFix">Go back and fix</button>
-      <button class="btn ghost" id="modalForce" hidden>Settle anyway</button>
+      <button class="btn" id="modalFix" type="button">Go back and fix</button>
+      <button class="btn ghost" id="modalForce" type="button" hidden>Settle anyway</button>
     </div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 (function () {
-  var KEY = 'poker-buyin-tracker-v1';
-  var BUY = 20;
-  var CPD = 100; // chips per dollar ($20 = 2,000 chips)
+  var CFG = window.POKER_CONFIG || {};
+  var TZ = 'Australia/Sydney';
   var AVATARS = ['🗿', '💀', '🧠', '🔥', '🥶', '😭', '🐸', '🍅', '👽', '🤡', '🦧', '🫠'];
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) {
-        var s = JSON.parse(raw);
-        if (s && Array.isArray(s.players)) return s;
-      }
-    } catch (e) {}
-    return null;
-  }
-  var state = load() || { name: '', players: [], finished: false };
-  state.finished = !!state.finished;
-  state.players.forEach(function (p) {
-    if (!Array.isArray(p.buyins)) p.buyins = [];
-    if (typeof p.cashout !== 'number') p.cashout = null;
-  });
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  function r2(n) { return Math.round(n * 100) / 100; }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // --- formatting. Amounts are handled as integer cents so display maths never drifts;
+  // the database's settle_game is the authority for saved results.
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
   function money(n) {
-    n = r2(n);
+    n = Math.round(n * 100) / 100;
     var s = Math.abs(n).toLocaleString(undefined, {
       minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
       maximumFractionDigits: 2
     });
-    return (n < 0 ? '\u2212' : '') + '$' + s;
+    return (n < 0 ? '−' : '') + '$' + s;
   }
-  function chipsOf(d) { return Math.round(d * CPD); }
-  function chipsFmt(d) { return chipsOf(d).toLocaleString(); }
-  function signedChips(n) { return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n).toLocaleString(); }
+  function toCents(x) { return Math.round(Number(x || 0) * 100); }
+  function cm(c) { return money(c / 100); }
+  function signed(c) { return (c > 0 ? '+' : '') + cm(c); }
+  function netCls(c) { return c > 0 ? 'amt-pos' : c < 0 ? 'amt-neg' : ''; }
+  function chipsOfCents(c, cpd) { return Math.round(c * cpd / 100); }
+  function signedChips(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString(); }
   function avatar(id) {
+    id = String(id || '');
     var h = 0;
     for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
     return AVATARS[h % AVATARS.length];
   }
-  function totalIn(p) { return r2(p.buyins.reduce(function (a, b) { return a + b; }, 0)); }
-  function pot() { return r2(state.players.reduce(function (a, p) { return a + totalIn(p); }, 0)); }
-
-  // Net chips = chips cashed out minus chips in play. It has to be 0.
-  // A cash-out that hasn't been entered counts as 0 chips.
-  function cashOf(p) { return p.cashout === null ? 0 : p.cashout; }
-  function check() {
-    var cash = state.players.reduce(function (a, p) { return a + chipsOf(cashOf(p)); }, 0);
-    return { diff: cash - chipsOf(pot()) };
-  }
-
-  function topWinner() {
-    var top = null;
-    state.players.forEach(function (p) {
-      var n = r2(cashOf(p) - totalIn(p));
-      if (n > 0 && (!top || n > top.n)) top = { id: p.id, name: p.name, n: n };
+  function normName(s) { return String(s).trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function tidyName(s) { return String(s).trim().replace(/\s+/g, ' '); }
+  function fmtDateTime(ts) {
+    return new Date(ts).toLocaleString('en-AU', {
+      timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit'
     });
+  }
+  // week_start arrives as a plain YYYY-MM-DD (already a Sydney-local Monday), so do date maths in UTC.
+  function weekLabel(ws) {
+    var p = ws.split('-').map(Number);
+    var a = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    var b = new Date(a.getTime() + 6 * 864e5);
+    function f(d, yr) {
+      return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MO[d.getUTCMonth()] + (yr ? ' ' + d.getUTCFullYear() : '');
+    }
+    var sameYear = a.getUTCFullYear() === b.getUTCFullYear();
+    return f(a, !sameYear) + ' – ' + f(b, true);
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  // --- settlement maths (unchanged rules from the original app)
+  // A "sheet" is one game's rows in seat order: totals in cents, cash-outs in chips.
+  function sheetFromState(state, useStored) {
+    var g = state.game, cpd = g.chips_per_dollar;
+    var rows = state.players.map(function (p) {
+      var tin, out;
+      if (useStored) {
+        tin = toCents(p.total_buyin);
+        out = toCents(p.cashout_amount);
+      } else {
+        tin = p.buyin_count * toCents(p.buyin_amount);
+        out = p.cashout_chips == null ? 0 : Math.round(p.cashout_chips * 100 / cpd);
+      }
+      return {
+        id: p.id, playerId: p.player_id,
+        name: useStored ? p.player_name_snapshot : currentName(p.player_id, p.player_name_snapshot),
+        buyins: p.buyin_count, totalIn: tin, cashChips: p.cashout_chips, cashOut: out, net: out - tin
+      };
+    });
+    return finishSheet(rows, g);
+  }
+  function finishSheet(rows, g) {
+    var cpd = g.chips_per_dollar;
+    var pot = rows.reduce(function (a, r) { return a + r.totalIn; }, 0);
+    var potChips = rows.reduce(function (a, r) { return a + chipsOfCents(r.totalIn, cpd); }, 0);
+    var cash = rows.reduce(function (a, r) { return a + (r.cashChips || 0); }, 0);
+    return {
+      rows: rows, cpd: cpd, buyin: toCents(g.buyin_amount), pot: pot, potChips: potChips,
+      diff: g.status === 'settled' ? (g.chip_discrepancy || 0) : cash - potChips,
+      gameId: g.id, settledAt: g.settled_at, startedAt: g.started_at, force: !!g.force_settled
+    };
+  }
+  function topWinner(sheet) {
+    var top = null;
+    sheet.rows.forEach(function (r) { if (r.net > 0 && (!top || r.net > top.net)) top = r; });
     return top;
   }
   // Everyone who lost pays the biggest winner; the biggest winner pays the other winners.
-  function transfers() {
-    var top = topWinner();
+  function transfers(sheet) {
+    var top = topWinner(sheet);
     if (!top) return [];
     var out = [];
-    state.players.forEach(function (p) {
-      if (p.id === top.id) return;
-      var n = Math.round((cashOf(p) - totalIn(p)) * 100);
-      if (n < 0) out.push({ from: p.name, to: top.name, amt: -n / 100, kind: 'loser' });
-      else if (n > 0) out.push({ from: top.name, to: p.name, amt: n / 100, kind: 'winner' });
+    sheet.rows.forEach(function (r) {
+      if (r === top) return;
+      if (r.net < 0) out.push({ from: r.name, to: top.name, amt: -r.net, kind: 'loser' });
+      else if (r.net > 0) out.push({ from: top.name, to: r.name, amt: r.net, kind: 'winner' });
     });
     return out;
   }
@@ -505,6 +677,30 @@
   }
   predecodeRebuy();
 
+  // --- app state
+  var sb = null;
+  var app = {
+    user: null, groupId: null, role: null,
+    players: [],        // the permanent player directory (including inactive players)
+    game: null,         // { game, players } as returned by the game RPCs
+    preview: null,      // { force } while showing a settlement that is not saved yet
+    justSettled: null,  // the saved result, shown until a new game is started
+    confirming: false,
+    stats: null, statsError: null,
+    route: { name: 'current' }
+  };
+  var copied = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elTabs = $('tabs'), elBoot = $('bootView'), elAuth = $('authView'), elAccount = $('account');
+  var elGame = $('gameView'), elSettleView = $('settleView'), elPage = $('pageView');
+  var elPot = $('pot'), elPotChips = $('potChips'), elPotSub = $('potSub'), elSave = $('saveStatus');
+  var elPlayers = $('players'), elNew = $('newName'), elAdd = $('addBtn'), elOpts = $('playerOptions');
+  var elFinish = $('finishBtn'), elReset = $('resetBtn');
+  var elModal = $('modal'), elModalBody = $('modalBody');
+  var elModalFix = $('modalFix'), elModalForce = $('modalForce');
+  var elAlert = $('alert'), elAlertText = $('alertText');
+
   // --- armed (two-step) buttons
   var armed = null, armTimer = null;
   function arm(key) {
@@ -515,64 +711,435 @@
   }
   function disarm() { armed = null; clearTimeout(armTimer); }
 
-  var $ = function (id) { return document.getElementById(id); };
-  var elGame = $('gameView'), elSettleView = $('settleView');
-  var elPot = $('pot'), elPotChips = $('potChips'), elPotSub = $('potSub');
-  var elPlayers = $('players'), elNew = $('newName'), elAdd = $('addBtn');
-  var elFinish = $('finishBtn'), elReset = $('resetBtn');
-  var elModal = $('modal'), elModalTitle = $('modalTitle'), elModalBody = $('modalBody');
-  var elModalFix = $('modalFix'), elModalForce = $('modalForce');
-
-
-
-
-  function addPlayer() {
-    var name = elNew.value.trim();
-    if (!name) { elNew.focus(); return; }
-    state.players.push({ id: uid(), name: name, buyins: [BUY], cashout: null });
-    elNew.value = '';
-    save(); render();
-    elNew.focus();
+  function isAdmin() { return app.role === 'admin'; }
+  function currentName(playerId, fallback) {
+    var p = app.players.find(function (x) { return x.id === playerId; });
+    return p ? p.name : fallback;
   }
-  elAdd.addEventListener('click', addPlayer);
-  elNew.addEventListener('keydown', function (e) { if (e.key === 'Enter') addPlayer(); });
 
+  // --- errors and save status
+  var ERRORS = {
+    stale_game: 'This game was changed on another device, so your last change wasn\'t saved. You\'re now looking at the latest version; redo the change if it\'s still needed.',
+    game_not_active: 'This game has already been finished or discarded.',
+    game_not_found: 'That game no longer exists.',
+    game_is_final: 'Finished games can\'t be changed.',
+    player_already_in_game: 'That player is already in this game.',
+    player_inactive: 'That player has been deactivated, so they can\'t join new games.',
+    player_not_found: 'That player couldn\'t be found.',
+    participant_not_found: 'That player is no longer in this game.',
+    not_authorized: 'Your account isn\'t allowed to do that.',
+    no_players: 'Add at least one player before you finish the game.',
+    chip_mismatch: 'The chips don\'t add up any more (a cash-out changed). Check the numbers and finish again.'
+  };
+  function errMsg(e) {
+    var m = (e && e.message) || String(e);
+    if (ERRORS[m]) return ERRORS[m];
+    if (e && e.code === '23505') return 'A player with that name already exists.';
+    if (e && e.code === '42501') return ERRORS.not_authorized;
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'Couldn\'t reach the server. Check your connection and try again.';
+    return m;
+  }
+  function showAlert(msg) { elAlertText.textContent = msg; elAlert.hidden = false; }
+  function hideAlert() { elAlert.hidden = true; }
+  $('alertClose').addEventListener('click', hideAlert);
+
+  var saveState = { kind: 'idle', msg: '' };
+  function setSave(kind, msg) {
+    saveState = { kind: kind, msg: msg || '' };
+    elSave.className = 'status' + (kind === 'error' ? ' err' : '');
+    elSave.textContent = kind === 'saving' ? 'Saving…'
+      : kind === 'saved' ? 'All changes saved ✓'
+      : kind === 'error' ? '⚠ Not saved. ' + saveState.msg
+      : '';
+    if (kind === 'error') showAlert(saveState.msg);
+  }
+
+  // --- data loading
+  async function loadPlayers() {
+    var r = await sb.from('players').select('id, name, normalized_name, is_active, created_at')
+      .eq('group_id', app.groupId).order('name');
+    if (r.error) throw r.error;
+    app.players = r.data;
+  }
+  async function fetchAll(table, order) {
+    var out = [], from = 0, size = 1000;
+    for (;;) {
+      var q = sb.from(table).select('*').eq('group_id', app.groupId);
+      order.forEach(function (o) { q = q.order(o[0], { ascending: o[1] }); });
+      var r = await q.range(from, from + size - 1);
+      if (r.error) throw r.error;
+      out = out.concat(r.data);
+      if (r.data.length < size) return out;
+      from += size;
+    }
+  }
+  var statsPromise = null;
+  function loadStats() {
+    if (statsPromise) return statsPromise;
+    statsPromise = Promise.all([
+      fetchAll('leaderboard', [['rank', true], ['name', true], ['player_id', true]]),
+      fetchAll('game_summaries', [['settled_at', false], ['game_id', true]]),
+      fetchAll('settled_results', [['settled_at', false], ['seat_order', true], ['game_player_id', true]]),
+      fetchAll('weekly_summaries', [['week_start', false]]),
+      fetchAll('weekly_player_results', [['week_start', false], ['rank', true], ['name', true], ['player_id', true]]),
+      loadPlayers()
+    ]).then(function (res) {
+      app.stats = { leaderboard: res[0], games: res[1], results: res[2], weeks: res[3], weekly: res[4] };
+      app.statsError = null;
+    }, function (e) {
+      app.statsError = errMsg(e);
+    }).then(function () { statsPromise = null; render(); });
+    render();
+    return statsPromise;
+  }
+
+  async function startGame() {
+    var r = await sb.rpc('start_game', { p_group_id: app.groupId });
+    if (r.error) throw r.error;
+    app.game = r.data;
+  }
+  async function refreshGame() {
+    var r = await sb.rpc('get_active_game', { p_group_id: app.groupId });
+    if (r.error) { setSave('error', errMsg(r.error)); render(); return; }
+    var before = app.game && app.game.game.version;
+    app.game = r.data;
+    if (!app.game) app.preview = null;
+    if (!app.game || app.game.game.version !== before) render();
+  }
+
+  // Game changes run one at a time, each quoting the version returned by the previous one,
+  // so a fast double-tap is two clean saves and a stale device gets a clear conflict instead of overwriting.
+  var chain = Promise.resolve(), pending = 0;
+  function mutate(fn, args) {
+    if (!app.game) return Promise.resolve();
+    hideAlert();
+    pending++;
+    setSave('saving');
+    var p = chain.then(function () {
+      if (!app.game) throw new Error('game_not_active');
+      var g = app.game.game;
+      return sb.rpc(fn, Object.assign({ p_game_id: g.id, p_version: g.version }, args));
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      app.game = r.data;
+      pending--;
+      if (!pending && saveState.kind !== 'error') setSave('saved');
+      render();
+    }).catch(function (e) {
+      pending--;
+      setSave('error', errMsg(e));
+      return refreshGame();
+    });
+    chain = p.catch(function () {});
+    return p;
+  }
+
+  // Picks up changes made on another device. Skipped while typing so a cash-out in progress isn't wiped.
+  function poll() {
+    if (!app.groupId || document.hidden || pending || app.confirming || app.justSettled) return;
+    if (app.route.name !== 'current') return;
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+    refreshGame();
+  }
+  setInterval(poll, 15000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+
+  // --- auth
+  var sessionUserId = null;
+  async function onSession(session) {
+    if (!session) {
+      sessionUserId = null;
+      app.user = null; app.groupId = null; app.role = null; app.game = null; app.stats = null;
+      app.preview = null; app.justSettled = null;
+      renderAuth();
+      return;
+    }
+    if (sessionUserId === session.user.id) return; // token refreshes
+    sessionUserId = session.user.id;
+    app.user = session.user;
+    showOnly(elBoot);
+    elBoot.innerHTML = '<div class="empty">Loading your game…</div>';
+    try {
+      var m = await sb.from('group_members').select('group_id, role')
+        .eq('user_id', app.user.id).order('created_at').limit(1);
+      if (m.error) throw m.error;
+      if (!m.data.length) { renderNotMember(); return; }
+      app.groupId = m.data[0].group_id;
+      app.role = m.data[0].role;
+      await loadPlayers();
+      var r = await sb.rpc('get_active_game', { p_group_id: app.groupId });
+      if (r.error) throw r.error;
+      app.game = r.data;
+      if (!app.game && isAdmin()) await startGame();
+      render();
+      if (app.route.name !== 'current') loadStats();
+    } catch (e) {
+      sessionUserId = null;
+      showOnly(elBoot);
+      elBoot.innerHTML = '<div class="empty"><p>Couldn\'t load the tracker: ' + esc(errMsg(e)) + '</p>' +
+        '<button class="btn" id="retryBoot" type="button">Try again</button></div>';
+      $('retryBoot').addEventListener('click', function () {
+        sb.auth.getSession().then(function (s) { onSession(s.data.session); });
+      });
+    }
+  }
+
+  function showOnly(el) {
+    [elBoot, elAuth, elGame, elSettleView, elPage].forEach(function (x) { x.hidden = x !== el; });
+    var inApp = el === elGame || el === elSettleView || el === elPage;
+    elTabs.hidden = !inApp;
+    elAccount.hidden = !app.user;
+  }
+
+  function renderAccount() {
+    elAccount.innerHTML = app.user
+      ? 'Signed in as ' + esc(app.user.email || 'you') + ' · <button class="linkbtn" id="signOut" type="button">Sign out</button>'
+      : '';
+  }
+  elAccount.addEventListener('click', function (e) {
+    if (e.target.closest('#signOut')) sb.auth.signOut();
+  });
+
+  function renderAuth() {
+    showOnly(elAuth);
+    renderAccount();
+    elAuth.innerHTML =
+      '<section class="hero settle-hero"><p class="over">Poker buy-in tracker 🃏</p><h1>Sign in</h1></section>' +
+      '<div class="card signin"><p class="muted-p">The tracker is private. Enter the email address you were invited with and we\'ll send you a sign-in link.</p>' +
+      '<form id="signinForm"><label for="email">Email</label>' +
+      '<input class="field" id="email" type="email" required autocomplete="email" inputmode="email">' +
+      '<button class="btn big" type="submit" id="signinBtn">Email me a sign-in link</button>' +
+      '<p class="status" id="signinMsg" role="status" aria-live="polite"></p></form></div>';
+    $('signinForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var email = $('email').value.trim(), msg = $('signinMsg'), btn = $('signinBtn');
+      btn.disabled = true; msg.className = 'status'; msg.textContent = 'Sending…';
+      var r = await sb.auth.signInWithOtp({
+        email: email,
+        // Only invited users can sign in; nobody can create an account from this form.
+        options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname }
+      });
+      btn.disabled = false;
+      if (r.error) {
+        msg.className = 'status err';
+        msg.textContent = /signups not allowed|not found/i.test(r.error.message)
+          ? 'That email isn\'t on the invite list.'
+          : 'Couldn\'t send the link: ' + errMsg(r.error);
+      } else {
+        msg.textContent = 'Check your email for the sign-in link. You can close this tab.';
+      }
+    });
+  }
+
+  function renderNotMember() {
+    showOnly(elAuth);
+    renderAccount();
+    elAuth.innerHTML = '<section class="hero settle-hero"><p class="over">Almost there</p><h1>Not in the group yet</h1></section>' +
+      '<div class="card signin"><p>You\'re signed in as <strong>' + esc(app.user.email || '') + '</strong>, but this account ' +
+      'hasn\'t been added to the poker group. An admin needs to add it (the README explains how), then reload this page.</p></div>';
+  }
+
+  // --- routing
+  function parseRoute() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/');
+    switch (parts[0]) {
+      case 'leaderboard': return { name: 'leaderboard' };
+      case 'weekly': return { name: 'weekly', week: /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || '') ? parts[1] : null };
+      case 'history': return parts[1] ? { name: 'gamedetail', id: parts[1] } : { name: 'history' };
+      case 'player': return parts[1] ? { name: 'player', id: parts[1] } : { name: 'leaderboard' };
+      default: return { name: 'current' };
+    }
+  }
+  var TAB_OF = { current: 'game', leaderboard: 'leaderboard', player: 'leaderboard', weekly: 'weekly', history: 'history', gamedetail: 'history' };
+  window.addEventListener('hashchange', function () {
+    app.route = parseRoute();
+    disarm();
+    if (!app.groupId) return;
+    if (app.route.name === 'current') refreshGame();
+    else loadStats();
+    render();
+    window.scrollTo(0, 0);
+  });
+
+  // --- add player (searchable list + create)
+  var combo = { open: false, active: -1, options: [] };
+  function inGameIds() {
+    var s = {};
+    if (app.game) app.game.players.forEach(function (p) { s[p.player_id] = true; });
+    return s;
+  }
+  function buildOptions() {
+    var q = normName(elNew.value), inGame = inGameIds();
+    var active = app.players.filter(function (p) { return p.is_active; });
+    var exact = active.find(function (p) { return p.normalized_name === q; });
+    var matches = active.filter(function (p) {
+      return q ? p.normalized_name.indexOf(q) !== -1 : !inGame[p.id];
+    }).sort(function (a, b) {
+      var ap = a.normalized_name.indexOf(q) === 0 ? 0 : 1, bp = b.normalized_name.indexOf(q) === 0 ? 0 : 1;
+      return ap - bp || a.name.localeCompare(b.name);
+    });
+    var opts = matches.map(function (p) { return { kind: inGame[p.id] ? 'in' : 'player', player: p }; });
+    if (q && !exact) opts.push({ kind: 'create', name: tidyName(elNew.value) });
+    if (!opts.length) {
+      opts.push({ kind: 'note', text: active.length ? 'Everyone is already in this game. Type a name to create a new player.' : 'No players yet. Type a name to create the first one.' });
+    }
+    return opts;
+  }
+  function selectable(o) { return o.kind === 'player' || o.kind === 'create'; }
+  function renderOptions() {
+    elOpts.hidden = !combo.open;
+    elNew.setAttribute('aria-expanded', combo.open ? 'true' : 'false');
+    if (!combo.open) { elNew.removeAttribute('aria-activedescendant'); return; }
+    combo.options = buildOptions();
+    if (combo.active >= combo.options.length || (combo.active >= 0 && !selectable(combo.options[combo.active]))) combo.active = -1;
+    elOpts.innerHTML = combo.options.map(function (o, i) {
+      var sel = i === combo.active ? 'true' : 'false';
+      if (o.kind === 'note') return '<li class="note" role="option" aria-disabled="true" id="opt-' + i + '">' + esc(o.text) + '</li>';
+      if (o.kind === 'create') return '<li class="create" role="option" aria-selected="' + sel + '" id="opt-' + i + '" data-i="' + i + '">➕ Create new player “' + esc(o.name) + '”</li>';
+      var dis = o.kind === 'in';
+      return '<li role="option" id="opt-' + i + '" data-i="' + i + '" aria-selected="' + sel + '"' + (dis ? ' aria-disabled="true"' : '') + '>' +
+        '<span aria-hidden="true">' + avatar(o.player.id) + '</span>' + esc(o.player.name) +
+        (dis ? '<span class="tag">already in this game</span>' : '') + '</li>';
+    }).join('');
+    if (combo.active >= 0) {
+      elNew.setAttribute('aria-activedescendant', 'opt-' + combo.active);
+      var a = $('opt-' + combo.active);
+      if (a) a.scrollIntoView({ block: 'nearest' });
+    } else elNew.removeAttribute('aria-activedescendant');
+  }
+  function openCombo() { combo.open = true; renderOptions(); }
+  function closeCombo() { combo.open = false; combo.active = -1; renderOptions(); }
+  function moveActive(dir) {
+    if (!combo.open) openCombo();
+    var n = combo.options.length, i = combo.active;
+    for (var k = 0; k < n; k++) {
+      i = i + dir;
+      if (i < 0) i = n - 1;
+      if (i >= n) i = 0;
+      if (selectable(combo.options[i])) { combo.active = i; break; }
+    }
+    renderOptions();
+  }
+  function choose(o) {
+    if (!o || !selectable(o)) return;
+    closeCombo();
+    if (o.kind === 'player') addExisting(o.player);
+    else createAndAdd(o.name);
+  }
+  // Enter or the button without a highlighted option: an exact name match reuses that player
+  // instead of creating a duplicate.
+  function submitTyped() {
+    var name = tidyName(elNew.value), q = normName(name);
+    if (!q) { openCombo(); elNew.focus(); return; }
+    var exact = app.players.find(function (p) { return p.is_active && p.normalized_name === q; });
+    closeCombo();
+    if (exact) {
+      if (inGameIds()[exact.id]) { showAlert(exact.name + ' is already in this game.'); return; }
+      addExisting(exact);
+    } else createAndAdd(name);
+  }
+  function addExisting(p) {
+    hideAlert();
+    elNew.value = '';
+    mutate('add_game_player', { p_player_id: p.id }).then(function () { elNew.focus(); });
+  }
+  async function createAndAdd(name) {
+    if (!name || name.length > 40) { showAlert('Player names need 1 to 40 characters.'); return; }
+    hideAlert();
+    setSave('saving');
+    var r = await sb.from('players').insert({ group_id: app.groupId, name: name }).select('id, name, normalized_name, is_active, created_at').single();
+    if (r.error && r.error.code === '23505') {
+      // Someone created the same name on another device since the list was loaded.
+      try { await loadPlayers(); } catch (e) {}
+      var ex = app.players.find(function (p) { return p.is_active && p.normalized_name === normName(name); });
+      if (ex) {
+        setSave('idle');
+        elNew.value = '';
+        mutate('add_game_player', { p_player_id: ex.id });
+        showAlert(ex.name + ' already exists, so the existing player was added instead of a duplicate.');
+        return;
+      }
+    }
+    if (r.error) { setSave('error', errMsg(r.error)); return; }
+    app.players.push(r.data);
+    addExisting(r.data);
+  }
+
+  elNew.addEventListener('focus', openCombo);
+  elNew.addEventListener('input', function () { combo.active = -1; openCombo(); });
+  elNew.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== elNew) closeCombo(); }, 120); });
+  elNew.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (combo.open && combo.active >= 0) choose(combo.options[combo.active]);
+      else submitTyped();
+    } else if (e.key === 'Escape') { closeCombo(); }
+  });
+  elOpts.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  elOpts.addEventListener('click', function (e) {
+    var li = e.target.closest('li[data-i]');
+    if (li) choose(combo.options[Number(li.dataset.i)]);
+  });
+  elAdd.addEventListener('click', function () {
+    if (combo.open && combo.active >= 0) choose(combo.options[combo.active]);
+    else submitTyped();
+  });
+
+  // --- game controls
+  function rowById(id) {
+    return app.game && app.game.players.find(function (x) { return x.id === id; });
+  }
   elPlayers.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-act]');
     if (!b) return;
-    var id = b.dataset.id, act = b.dataset.act;
-    var p = state.players.find(function (x) { return x.id === id; });
+    var id = b.dataset.id, act = b.dataset.act, p = rowById(id);
     if (!p) return;
     if (act === 'buy') {
-      p.buyins.push(BUY);
       playRebuy();
+      mutate('change_buyins', { p_game_player_id: id, p_delta: 1 });
     } else if (act === 'undo') {
-      p.buyins.pop();
+      if (p.buyin_count > 0) mutate('change_buyins', { p_game_player_id: id, p_delta: -1 });
     } else if (act === 'remove') {
       if (armed === 'rm:' + id) {
         disarm();
-        state.players = state.players.filter(function (x) { return x.id !== id; });
-      } else { arm('rm:' + id); return; }
+        mutate('remove_game_player', { p_game_player_id: id });
+      } else arm('rm:' + id);
     }
-    save(); render();
   });
   elPlayers.addEventListener('change', function (e) {
     var inp = e.target.closest('input[data-out]');
     if (!inp) return;
-    var p = state.players.find(function (x) { return x.id === inp.dataset.out; });
+    var p = rowById(inp.dataset.out);
     if (!p) return;
     var v = parseFloat(inp.value);
-    p.cashout = (inp.value.trim() === '' || isNaN(v) || v < 0) ? null : r2(v / CPD);
-    save(); render();
+    var chips = (inp.value.trim() === '' || isNaN(v) || v < 0) ? null : Math.round(v);
+    if (chips === p.cashout_chips) { render(); return; }
+    mutate('set_cashout', { p_game_player_id: p.id, p_chips: chips });
   });
 
+  // The old reset wiped local state; now the abandoned game is kept as cancelled (never counted) and a fresh one starts.
   elReset.addEventListener('click', function () {
-    if (armed === 'reset') {
-      disarm();
-      state = { name: '', players: [], finished: false };
-      save(); render();
-    } else { arm('reset'); }
+    if (armed !== 'reset') { arm('reset'); return; }
+    disarm();
+    var hadPlayers = app.game && app.game.players.length;
+    (hadPlayers ? mutate('cancel_game', {}) : Promise.resolve()).then(newGame);
   });
+  async function newGame() {
+    hideAlert();
+    setSave('saving');
+    try {
+      await chain;
+      await startGame();
+      app.preview = null; app.justSettled = null; copied = false;
+      setSave('idle');
+    } catch (e) { setSave('error', errMsg(e)); }
+    if (location.hash !== '#/game' && location.hash !== '') location.hash = '#/game';
+    render();
+    window.scrollTo(0, 0);
+  }
 
   // --- finish game and the chip check pop-up
   var lastFocus = null;
@@ -593,57 +1160,78 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !elModal.hidden) closeModal(); });
   elModalForce.addEventListener('click', function () {
     elModal.hidden = true;
-    state.finished = true;
-    save(); render();
+    app.preview = { force: true };
+    render();
     window.scrollTo(0, 0);
   });
 
-  elFinish.addEventListener('click', function () {
-    if (!state.players.length) {
-      openModal({
-        title: 'No players yet',
-        body: '<p>Add at least one player before you finish the game.</p>',
-        canForce: false
-      });
+  elFinish.addEventListener('click', async function () {
+    await chain; // let any cash-out still saving land first
+    if (!app.game || !app.game.players.length) {
+      openModal({ title: 'No players yet', body: '<p>Add at least one player before you finish the game.</p>', canForce: false });
       return;
     }
-    var c = check();
-    if (c.diff !== 0) {
-      var body = '';
-      body += '<p class="net-line">Net chips: <strong>' + signedChips(c.diff) + '</strong></p>';
-      if (c.diff > 0) {
-        body += '<p class="muted-p">That is ' + c.diff.toLocaleString() + ' more chips than were bought in. Someone\'s count is too high.</p>';
+    var diff = sheetFromState(app.game, false).diff;
+    if (diff !== 0) {
+      var body = '<p class="net-line">Net chips: <strong>' + signedChips(diff) + '</strong></p>';
+      if (diff > 0) {
+        body += '<p class="muted-p">That is ' + diff.toLocaleString() + ' more chips than were bought in. Someone\'s count is too high.</p>';
       } else {
-        body += '<p class="muted-p">That is ' + (-c.diff).toLocaleString() + ' chips missing. Someone\'s count is too low, or chips went missing.</p>';
+        body += '<p class="muted-p">That is ' + (-diff).toLocaleString() + ' chips missing. Someone\'s count is too low, or chips went missing.</p>';
       }
       body += '<p class="muted-p">Anyone with no cash-out entered counts as 0 chips.</p>';
       openModal({ title: 'The chips don\'t add up', body: body, canForce: true });
       return;
     }
-    state.finished = true;
-    save(); render();
+    app.preview = { force: false };
+    render();
     window.scrollTo(0, 0);
   });
 
-  // --- settle screen actions
-  var copied = false;
-  function summaryText() {
-    var lines = [];
-    var t = transfers();
-    lines.push('Who pays who:');
-    if (t.length) {
-      t.forEach(function (x) { lines.push(x.from + ' pays ' + x.to + ' ' + money(x.amt)); });
-    } else {
-      lines.push('Nobody owes anything.');
+  // Nothing is written to history until this runs. settle_game is idempotent, so retrying after a
+  // dropped connection returns the already-saved game rather than recording it twice.
+  async function confirmSettle() {
+    if (app.confirming || !app.game) return;
+    app.confirming = true;
+    hideAlert();
+    render();
+    await chain;
+    var g = app.game && app.game.game;
+    if (!g) { app.confirming = false; render(); return; }
+    var r = await sb.rpc('settle_game', { p_game_id: g.id, p_version: g.version, p_force: !!(app.preview && app.preview.force) });
+    app.confirming = false;
+    if (r.error) {
+      var m = r.error.message;
+      if (m === 'chip_mismatch' || m === 'stale_game' || m === 'no_players' || m === 'game_not_active') {
+        app.preview = null;
+        showAlert(errMsg(r.error));
+        await refreshGame();
+      } else {
+        showAlert('The game was NOT saved yet: ' + errMsg(r.error) + ' It\'s safe to press Confirm again.');
+      }
+      render();
+      return;
     }
+    app.justSettled = r.data;
+    app.preview = null;
+    app.game = null;
+    app.stats = null;
+    copied = false;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  // --- settle / results screen (shared by the unsaved preview, the just-saved result and history)
+  function summaryText(sheet) {
+    var lines = [], t = transfers(sheet);
+    lines.push('Who pays who:');
+    if (t.length) t.forEach(function (x) { lines.push(x.from + ' pays ' + x.to + ' ' + cm(x.amt)); });
+    else lines.push('Nobody owes anything.');
     lines.push('');
-    lines.push('Poker game' + ' \u2013 pot ' + money(pot()) + ' (' + chipsFmt(pot()) + ' chips)');
-    state.players.forEach(function (p) {
-      var n = p.buyins.length;
-      var line = p.name + ': ' + n + (n === 1 ? ' buy-in' : ' buy-ins') + ', in ' + money(totalIn(p));
-      var net = r2(cashOf(p) - totalIn(p));
-      line += ', out ' + chipsFmt(cashOf(p)) + ' chips (' + (net > 0 ? '+' : '') + money(net) + ')';
-      lines.push(line);
+    lines.push('Poker game – pot ' + cm(sheet.pot) + ' (' + chipsOfCents(sheet.pot, sheet.cpd).toLocaleString() + ' chips)');
+    sheet.rows.forEach(function (r) {
+      lines.push(r.name + ': ' + plural(r.buyins, 'buy-in', 'buy-ins') + ', in ' + cm(r.totalIn) +
+        ', out ' + (r.cashChips || 0).toLocaleString() + ' chips (' + signed(r.net) + ')');
     });
     return lines.join('\n');
   }
@@ -666,127 +1254,432 @@
       navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback()); });
     } else { done(fallback()); }
   }
-  elSettleView.addEventListener('click', function (e) {
-    if (e.target.closest('#copyBtn')) copyText(summaryText());
-    else if (e.target.closest('#reopenBtn')) { state.finished = false; save(); render(); window.scrollTo(0, 0); }
-  });
 
-  // --- rendering
-  var lastPot = null;
-
-  function netBadge(p, settled) {
-    if (p.cashout === null && !settled) return '<span class="badge pending">Counts as 0 chips</span>';
-    var net = r2(cashOf(p) - totalIn(p));
-    if (net > 0) return '<span class="badge w">W 🏆 won ' + money(net) + '</span>';
-    if (net < 0) return '<span class="badge l">Cooked 💀 lost ' + money(-net) + '</span>';
+  function netBadgeCents(net) {
+    if (net > 0) return '<span class="badge w">W 🏆 won ' + cm(net) + '</span>';
+    if (net < 0) return '<span class="badge l">Cooked 💀 lost ' + cm(-net) + '</span>';
     return '<span class="badge mid">Mid 😐 broke even</span>';
   }
-
-  function playerHTML(p) {
-    var tin = totalIn(p), n = p.buyins.length;
-    var rm = armed === 'rm:' + p.id;
-    var word = n === 1 ? 'buy-in' : 'buy-ins';
-    return '<li class="player">' +
-      '<div class="row"><div>' +
-        '<div class="name"><span class="avatar" aria-hidden="true">' + avatar(p.id) + '</span><span>' + esc(p.name) + '</span></div>' +
-        '<div class="breakdown">' + money(tin) + ' in, ' + chipsFmt(tin) + ' chips</div></div>' +
-        '<div class="count" role="img" aria-label="' + n + ' ' + word + '"><span class="count-n">' + n + '</span><span class="count-l">' + word + '</span></div>' +
-      '</div>' +
-      '<div class="money-row"><label>Cash out <input class="field" type="number" inputmode="decimal" min="0" step="any" data-out="' + p.id + '" value="' +
-        (p.cashout === null ? '' : Math.round(p.cashout * CPD)) + '" placeholder="0" aria-label="Cash out in chips"></label>' +
-        (p.cashout === null ? '' : '<span class="breakdown">= ' + money(p.cashout) + '</span>') + netBadge(p) + '</div>' +
-      '<div class="actions">' +
-        '<button class="btn" data-act="buy" data-id="' + p.id + '">Rebuy ' + money(BUY) + ' 💸</button>' +
-        '<button class="btn ghost" data-act="undo" data-id="' + p.id + '"' + (n ? '' : ' disabled') + '>Undo last buy-in</button>' +
-        '<button class="btn ' + (rm ? 'danger-armed' : 'ghost') + '" data-act="remove" data-id="' + p.id + '">' + (rm ? 'Tap again to remove' : 'Remove') + '</button>' +
-      '</div></li>';
-  }
-
-  function renderGame() {
-    var p = pot();
-    var buyCount = state.players.reduce(function (a, x) { return a + x.buyins.length; }, 0);
-    elPot.textContent = money(p);
-    if (lastPot !== null && lastPot !== p) {
-      elPot.classList.remove('pop');
-      void elPot.offsetWidth;
-      elPot.classList.add('pop');
-    }
-    lastPot = p;
-    elPotChips.textContent = chipsFmt(p) + ' chips in play';
-    elPotSub.textContent = state.players.length
-      ? state.players.length + (state.players.length === 1 ? ' player, ' : ' players, ') + buyCount + (buyCount === 1 ? ' buy-in' : ' buy-ins')
-      : 'No players yet';
-    elAdd.textContent = 'Add player (' + money(BUY) + ' buy-in)';
-
-    elPlayers.innerHTML = state.players.length
-      ? state.players.map(playerHTML).join('')
-      : '<li class="empty">No NPCs yet. Add the first player to start the grind.</li>';
-
-    elReset.textContent = armed === 'reset' ? 'Tap again to clear everything' : 'Start a new game';
-    elReset.className = armed === 'reset' ? 'btn danger-armed' : 'btn ghost';
-  }
-
-  function payList(list) {
+  function payList(list, cpd) {
     return '<ul class="pay">' + list.map(function (x) {
       return '<li><span class="who"><strong>' + esc(x.from) + '</strong> pays <strong>' + esc(x.to) + '</strong></span>' +
-        '<span class="amt">' + money(x.amt) + '<small>' + chipsFmt(x.amt) + ' chips</small></span></li>';
+        '<span class="amt">' + cm(x.amt) + '<small>' + chipsOfCents(x.amt, cpd).toLocaleString() + ' chips</small></span></li>';
     }).join('') + '</ul>';
   }
-
-  function renderSettle() {
-    var c = check();
-    var top = topWinner();
-    var t = transfers();
+  var currentSheet = null;
+  function sheetHTML(sheet, mode) {
+    currentSheet = sheet;
+    var top = topWinner(sheet), t = transfers(sheet);
     var losers = t.filter(function (x) { return x.kind === 'loser'; });
     var winners = t.filter(function (x) { return x.kind === 'winner'; });
-    var h = '<section class="hero settle-hero">' +
-      '<p class="over">' + 'Game over' + ' 🏁</p>' +
+    var h = '';
+    if (mode === 'history') h += '<a class="backlink" href="#/history">← All games</a>';
+    h += '<section class="hero settle-hero">' +
+      '<p class="over">' + (mode === 'history' ? esc(fmtDateTime(sheet.settledAt)) : 'Game over') + ' 🏁</p>' +
       '<h1>Who pays who</h1>';
-    if (top) {
-      h += '<div class="sigma">🗿 ' + esc(top.name) + ' is the biggest sigma<span class="big-amt">+' + money(top.n) + '</span></div>';
-    } else {
-      h += '<div class="sigma">Nobody won. Mid lobby. 😐</div>';
-    }
+    h += top
+      ? '<div class="sigma">🗿 ' + esc(top.name) + ' is the biggest sigma<span class="big-amt">+' + cm(top.net) + '</span></div>'
+      : '<div class="sigma">Nobody won. Mid lobby. 😐</div>';
     h += '</section>';
 
-    if (c.diff !== 0) {
-      h += '<p class="warn">Heads up: the chips were off by ' + signedChips(c.diff) + ' when this game was settled. The amounts below use each player\'s own cash-out.</p>';
+    if (mode === 'preview') {
+      h += '<p class="warn">Not saved yet. Check the payments below, then press <strong>Confirm &amp; save game</strong> to record this game in the history.</p>';
+    } else if (mode === 'saved') {
+      h += '<p class="ok-note">Saved to history ✓ The leaderboard and weekly results now include this game.</p>';
+    }
+    if (sheet.diff !== 0) {
+      h += '<p class="warn">' + (mode === 'preview'
+        ? 'Heads up: the chips are off by ' + signedChips(sheet.diff) + '. If you confirm, the game is saved as force-settled with that discrepancy. The amounts below use each player\'s own cash-out.'
+        : 'Heads up: the chips were off by ' + signedChips(sheet.diff) + ' when this game was settled ("Settle anyway" was used). The amounts below use each player\'s own cash-out.') + '</p>';
+    } else if (mode === 'history') {
+      h += '<p class="ok-note">Chip check passed ✓ Cash-outs matched the ' + sheet.potChips.toLocaleString() + ' chips bought in.</p>';
+    }
+    if (mode === 'history') {
+      h += '<p class="muted-p">Week of ' + esc(weekLabel(weekStartOf(sheet.gameId))) + ' · pot ' + cm(sheet.pot) + '</p>';
     }
 
     if (!t.length) {
       h += '<h2>Payments</h2><div class="empty">Nobody owes anybody. Everyone broke even.</div>';
     } else {
-      if (losers.length) {
-        h += '<h2>Fanum tax: losers pay the sigma</h2>' + payList(losers);
-      }
-      if (winners.length) {
-        h += '<h2>The sigma pays the other winners</h2>' + payList(winners);
+      if (losers.length) h += '<h2>Fanum tax: losers pay the sigma</h2>' + payList(losers, sheet.cpd);
+      if (winners.length) h += '<h2>The sigma pays the other winners</h2>' + payList(winners, sheet.cpd);
+    }
+
+    var linkNames = mode !== 'preview';
+    var sorted = sheet.rows.slice().sort(function (a, b) { return b.net - a.net; });
+    h += '<h2>Scoreboard</h2><ul class="score">' + sorted.map(function (r) {
+      var nm = linkNames ? '<a href="#/player/' + esc(r.playerId) + '">' + esc(r.name) + '</a>' : esc(r.name);
+      return '<li><span class="sname"><span aria-hidden="true">' + avatar(r.playerId) + '</span>' + nm + '</span>' +
+        '<span class="schips">' + plural(r.buyins, 'buy-in', 'buy-ins') + ' (' + cm(r.totalIn) + '), cashed out ' +
+        (r.cashChips || 0).toLocaleString() + ' chips (' + cm(r.cashOut) + ')</span>' +
+        netBadgeCents(r.net) + '</li>';
+    }).join('') + '</ul>';
+
+    h += '<div class="settle-actions">';
+    if (mode === 'preview') {
+      h += '<button class="btn big" id="confirmBtn" type="button"' + (app.confirming ? ' disabled' : '') + '>' +
+        (app.confirming ? 'Saving…' : 'Confirm &amp; save game ✅') + '</button>';
+    }
+    if (mode === 'saved' && isAdmin()) h += '<button class="btn big" id="newGameBtn" type="button">Start new game</button>';
+    h += '<button class="btn" id="copyBtn" type="button">' + (copied ? 'Copied' : 'Copy summary') + '</button>';
+    if (mode === 'preview') h += '<button class="btn ghost" id="reopenBtn" type="button"' + (app.confirming ? ' disabled' : '') + '>Back to game</button>';
+    if (mode === 'saved') h += '<a class="btn ghost" href="#/history/' + esc(sheet.gameId) + '">View in history</a>';
+    h += '</div>';
+    return h;
+  }
+  function sheetClick(e) {
+    if (e.target.closest('#copyBtn') && currentSheet) copyText(summaryText(currentSheet));
+    else if (e.target.closest('#reopenBtn')) { app.preview = null; render(); window.scrollTo(0, 0); }
+    else if (e.target.closest('#confirmBtn')) confirmSettle();
+    else if (e.target.closest('#newGameBtn')) newGame();
+  }
+  elSettleView.addEventListener('click', sheetClick);
+  elPage.addEventListener('click', sheetClick);
+
+  // --- rendering: current game
+  var lastPot = null;
+  function playerHTML(r, p) {
+    var n = r.buyins, rm = armed === 'rm:' + r.id, word = n === 1 ? 'buy-in' : 'buy-ins';
+    var badge = r.cashChips === null ? '<span class="badge pending">Counts as 0 chips</span>' : netBadgeCents(r.net);
+    return '<li class="player">' +
+      '<div class="row"><div>' +
+        '<div class="name"><span class="avatar" aria-hidden="true">' + avatar(r.playerId) + '</span><span>' + esc(r.name) + '</span></div>' +
+        '<div class="breakdown">' + cm(r.totalIn) + ' in, ' + chipsOfCents(r.totalIn, p.cpd).toLocaleString() + ' chips</div></div>' +
+        '<div class="count" role="img" aria-label="' + n + ' ' + word + '"><span class="count-n">' + n + '</span><span class="count-l">' + word + '</span></div>' +
+      '</div>' +
+      '<div class="money-row"><label>Cash out <input class="field" type="text" inputmode="numeric" autocomplete="off" data-out="' + r.id + '" value="' +
+        (r.cashChips === null ? '' : r.cashChips) + '" placeholder="0" aria-label="Cash out in chips for ' + esc(r.name) + '"></label>' +
+        (r.cashChips === null ? '' : '<span class="breakdown">= ' + cm(r.cashOut) + '</span>') + badge + '</div>' +
+      '<div class="actions">' +
+        '<button class="btn" type="button" data-act="buy" data-id="' + r.id + '">Rebuy ' + cm(p.buyin) + ' 💸</button>' +
+        '<button class="btn ghost" type="button" data-act="undo" data-id="' + r.id + '"' + (n ? '' : ' disabled') + '>Undo last buy-in</button>' +
+        '<button class="btn ' + (rm ? 'danger-armed' : 'ghost') + '" type="button" data-act="remove" data-id="' + r.id + '">' + (rm ? 'Tap again to remove' : 'Remove') + '</button>' +
+      '</div></li>';
+  }
+  function renderGame() {
+    var sheet = sheetFromState(app.game, false);
+    var buyCount = sheet.rows.reduce(function (a, x) { return a + x.buyins; }, 0);
+    elPot.textContent = cm(sheet.pot);
+    if (lastPot !== null && lastPot !== sheet.pot) {
+      elPot.classList.remove('pop');
+      void elPot.offsetWidth;
+      elPot.classList.add('pop');
+    }
+    lastPot = sheet.pot;
+    elPotChips.textContent = sheet.potChips.toLocaleString() + ' chips in play';
+    elPotSub.textContent = sheet.rows.length
+      ? plural(sheet.rows.length, 'player', 'players') + ', ' + plural(buyCount, 'buy-in', 'buy-ins')
+      : 'No players yet';
+    elAdd.textContent = 'Add player (' + cm(sheet.buyin) + ' buy-in)';
+
+    // Re-rendering replaces the list, so keep focus, any half-typed cash-out and the caret where the user left them.
+    // (The cash-out box is type=text with a numeric keypad because number inputs don't expose the caret.)
+    var ae = document.activeElement, keep = null;
+    if (ae && elPlayers.contains(ae)) {
+      keep = ae.dataset.out ? { sel: 'input[data-out="' + ae.dataset.out + '"]', value: ae.value, a: ae.selectionStart, b: ae.selectionEnd }
+        : ae.dataset.act ? { sel: 'button[data-act="' + ae.dataset.act + '"][data-id="' + ae.dataset.id + '"]' } : null;
+    }
+    elPlayers.innerHTML = sheet.rows.length
+      ? sheet.rows.map(function (r) { return playerHTML(r, sheet); }).join('')
+      : '<li class="empty">No NPCs yet. Add the first player to start the grind.</li>';
+    if (keep) {
+      var el = elPlayers.querySelector(keep.sel);
+      if (el) {
+        if (keep.value !== undefined) el.value = keep.value;
+        el.focus();
+        if (keep.a != null) el.setSelectionRange(keep.a, keep.b);
       }
     }
 
-    var sorted = state.players.slice().sort(function (a, b) {
-      return (cashOf(b) - totalIn(b)) - (cashOf(a) - totalIn(a));
-    });
-    h += '<h2>Scoreboard</h2><ul class="score">' + sorted.map(function (p) {
-      return '<li><span class="sname"><span aria-hidden="true">' + avatar(p.id) + '</span>' + esc(p.name) + '</span>' +
-        '<span class="schips">' + p.buyins.length + (p.buyins.length === 1 ? ' buy-in' : ' buy-ins') + ', cashed out ' + chipsFmt(cashOf(p)) + ' chips</span>' +
-        netBadge(p, true) + '</li>';
+    elReset.textContent = armed === 'reset' ? 'Tap again to discard this game' : 'Start a new game';
+    elReset.className = armed === 'reset' ? 'btn danger-armed' : 'btn ghost';
+    if (combo.open) renderOptions();
+  }
+  function renderNoGame() {
+    elSettleView.innerHTML = '<section class="hero settle-hero"><p class="over">Between games</p><h1>No game in progress</h1></section>' +
+      '<div class="settle-actions">' +
+      (isAdmin() ? '<button class="btn big" id="newGameBtn" type="button">Start new game</button>' : '') +
+      '<a class="btn ghost" href="#/history">See past games</a></div>';
+  }
+
+  // --- rendering: leaderboard, weekly, history, player
+  function weekStartOf(gameId) {
+    var g = app.stats && app.stats.games.find(function (x) { return x.game_id === gameId; });
+    return g ? g.week_start : '';
+  }
+  function statsGate() {
+    if (app.statsError && !app.stats) {
+      return '<div class="empty"><p>Couldn\'t load results: ' + esc(app.statsError) + '</p><button class="btn" type="button" id="retryStats">Try again</button></div>';
+    }
+    if (!app.stats) return '<div class="empty">Loading…</div>';
+    return null;
+  }
+  elPage.addEventListener('click', function (e) { if (e.target.closest('#retryStats')) loadStats(); });
+
+  function noGamesYet() {
+    return '<div class="empty">No settled games yet. Finish a game and it\'ll show up here.</div>';
+  }
+  function statItem(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
+  function netSpan(c) { return '<span class="net ' + netCls(c) + '">' + signed(c) + '</span>'; }
+
+  function renderLeaderboard() {
+    var h = '<h1 class="page-title">Leaderboard</h1><p class="hint">All-time results from settled games, ranked by total net. Tied players share a rank.</p>';
+    var gate = statsGate();
+    if (gate) return h + gate;
+    var lb = app.stats.leaderboard;
+    if (!lb.length) h += noGamesYet();
+    else {
+      h += '<ul class="cards">' + lb.map(function (r) {
+        var net = toCents(r.total_net);
+        return '<li><a class="card cardlink" href="#/player/' + esc(r.player_id) + '">' +
+          '<div class="lb-top"><span class="rank" aria-label="Rank ' + r.rank + '">#' + r.rank + '</span>' +
+          '<span class="lb-name card-title"><span aria-hidden="true">' + avatar(r.player_id) + '</span> ' + esc(r.name) +
+          (r.is_active ? '' : ' <span class="tag-pill">inactive</span>') + '</span>' + netSpan(net) + '</div>' +
+          '<dl class="stats">' +
+            statItem('Games', r.games_played) +
+            statItem('Win rate', Number(r.win_rate_pct) + '%') +
+            statItem('Avg / game', signed(toCents(r.avg_result))) +
+            statItem('Bought in', cm(toCents(r.total_buyin))) +
+            statItem('Cashed out', cm(toCents(r.total_cashout))) +
+            statItem('Biggest win', cm(toCents(r.biggest_win))) +
+          '</dl></a></li>';
+      }).join('') + '</ul>';
+    }
+    var ranked = {};
+    lb.forEach(function (r) { ranked[r.player_id] = true; });
+    var rest = app.players.filter(function (p) { return !ranked[p.id]; });
+    if (rest.length) {
+      h += '<h2>No settled games yet</h2><ul class="mini">' + rest.map(function (p) {
+        return '<li><span class="who"><a href="#/player/' + esc(p.id) + '">' + esc(p.name) + '</a>' +
+          (p.is_active ? '' : ' <span class="tag-pill">inactive</span>') + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    return h;
+  }
+
+  function gameCard(g) {
+    var top = g.top_net != null && toCents(g.top_net) > 0
+      ? '🏆 ' + esc(g.top_name) + ' <span class="amt-pos">' + signed(toCents(g.top_net)) + '</span>'
+      : 'Nobody won';
+    return '<li><a class="card cardlink" href="#/history/' + esc(g.game_id) + '">' +
+      '<div class="card-title">' + esc(fmtDateTime(g.settled_at)) + '</div>' +
+      '<div class="card-sub">Week of ' + esc(weekLabel(g.week_start)) + '</div>' +
+      '<div class="card-sub">' + plural(g.player_count, 'player', 'players') + ' · ' + cm(toCents(g.buyin_volume)) + ' bought in</div>' +
+      '<div style="margin-top:6px;font-weight:700">' + top + '</div>' +
+      (g.force_settled ? '<div class="card-sub">⚠ Settled anyway, chips off by ' + signedChips(g.chip_discrepancy) + '</div>' : '') +
+      '</a></li>';
+  }
+  function weekRanking(ws) {
+    var rows = app.stats.weekly.filter(function (r) { return r.week_start === ws; });
+    return '<ul class="mini">' + rows.map(function (r) {
+      var net = toCents(r.week_net);
+      return '<li><span class="num" aria-label="Rank ' + r.rank + '">#' + r.rank + '</span>' +
+        '<span class="who"><a href="#/player/' + esc(r.player_id) + '">' + esc(r.name) + '</a> <span class="muted">· ' + plural(r.games_played, 'game', 'games') + '</span></span>' +
+        '<span class="num ' + netCls(net) + '">' + signed(net) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function renderWeekly() {
+    var h = '<h1 class="page-title">Weekly results</h1><p class="hint">Weeks run Monday to Sunday, Sydney time. A game counts in the week it was settled.</p>';
+    var gate = statsGate();
+    if (gate) return h + gate;
+    var weeks = app.stats.weeks;
+    if (!weeks.length) return h + noGamesYet();
+    var idx = 0;
+    if (app.route.week) {
+      idx = weeks.findIndex(function (w) { return w.week_start === app.route.week; });
+      if (idx < 0) {
+        return h + '<div class="empty">No games were settled in the week of ' + esc(weekLabel(app.route.week)) + '. <a href="#/weekly">Go to the latest week</a>.</div>';
+      }
+    }
+    var w = weeks[idx];
+    h += '<div class="weeknav">' +
+      '<button class="btn ghost" type="button" data-week="' + (weeks[idx + 1] ? weeks[idx + 1].week_start : '') + '"' + (weeks[idx + 1] ? '' : ' disabled') + '>← Older</button>' +
+      '<label class="sr" for="weekPick">Choose a week</label>' +
+      '<select class="field" id="weekPick">' + weeks.map(function (x, i) {
+        return '<option value="' + x.week_start + '"' + (i === idx ? ' selected' : '') + '>' + esc(weekLabel(x.week_start)) + '</option>';
+      }).join('') + '</select>' +
+      '<button class="btn ghost" type="button" data-week="' + (idx > 0 ? weeks[idx - 1].week_start : '') + '"' + (idx > 0 ? '' : ' disabled') + '>Newer →</button>' +
+      '</div>';
+    h += '<h2>' + esc(weekLabel(w.week_start)) + (idx === 0 ? ' <span class="tag-pill">latest</span>' : '') + '</h2>' +
+      '<p class="hint">' + plural(w.games_count, 'game', 'games') + ' settled · ' + cm(toCents(w.buyin_volume)) + ' bought in</p>' +
+      '<div class="card">' + weekRanking(w.week_start) + '</div>';
+    var games = app.stats.games.filter(function (g) { return g.week_start === w.week_start; });
+    h += '<h2>Games this week</h2><ul class="cards">' + games.map(function (g) {
+      var rows = app.stats.results.filter(function (r) { return r.game_id === g.game_id; })
+        .sort(function (a, b) { return toCents(b.net_result) - toCents(a.net_result) || a.seat_order - b.seat_order; });
+      return '<li><a class="card cardlink" href="#/history/' + esc(g.game_id) + '">' +
+        '<div class="card-title">' + esc(fmtDateTime(g.settled_at)) + '</div>' +
+        '<div class="card-sub">' + plural(g.player_count, 'player', 'players') + ' · ' + cm(toCents(g.buyin_volume)) + ' bought in' +
+        (g.force_settled ? ' · ⚠ chips off by ' + signedChips(g.chip_discrepancy) : '') + '</div>' +
+        '<ul class="mini">' + rows.map(function (r) {
+          var net = toCents(r.net_result);
+          return '<li><span class="who">' + esc(r.player_name_snapshot) + '</span><span class="num ' + netCls(net) + '">' + signed(net) + '</span></li>';
+        }).join('') + '</ul></a></li>';
     }).join('') + '</ul>';
 
-    h += '<div class="settle-actions"><button class="btn" id="copyBtn">' + (copied ? 'Copied' : 'Copy summary') + '</button>' +
-      '<button class="btn ghost" id="reopenBtn">Back to game</button></div>';
-    elSettleView.innerHTML = h;
+    h += '<h2>All weeks</h2><ul class="cards">' + weeks.map(function (x) {
+      return '<li class="card"><a class="card-title" style="color:inherit" href="#/weekly/' + x.week_start + '">' + esc(weekLabel(x.week_start)) + '</a>' +
+        '<div class="card-sub">' + plural(x.games_count, 'game', 'games') + ' · ' + cm(toCents(x.buyin_volume)) + ' bought in</div>' +
+        weekRanking(x.week_start) + '</li>';
+    }).join('') + '</ul>';
+    return h;
   }
+  elPage.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-week]');
+    if (b && b.dataset.week) location.hash = '#/weekly/' + b.dataset.week;
+  });
+  elPage.addEventListener('change', function (e) {
+    if (e.target.id === 'weekPick') location.hash = '#/weekly/' + e.target.value;
+  });
+
+  function renderHistory() {
+    var h = '<h1 class="page-title">History</h1><p class="hint">Every settled game, newest first.</p>';
+    var gate = statsGate();
+    if (gate) return h + gate;
+    if (!app.stats.games.length) return h + noGamesYet();
+    return h + '<ul class="cards">' + app.stats.games.map(gameCard).join('') + '</ul>';
+  }
+
+  function renderGameDetail() {
+    var gate = statsGate();
+    if (gate) return gate;
+    var id = app.route.id;
+    var g = app.stats.games.find(function (x) { return x.game_id === id; });
+    if (!g) return '<a class="backlink" href="#/history">← All games</a><div class="empty">That game isn\'t in the history.</div>';
+    var rows = app.stats.results.filter(function (r) { return r.game_id === id; })
+      .sort(function (a, b) { return a.seat_order - b.seat_order; })
+      .map(function (r) {
+        return {
+          id: r.game_player_id, playerId: r.player_id, name: r.player_name_snapshot, buyins: r.buyin_count,
+          totalIn: toCents(r.total_buyin), cashChips: r.cashout_chips, cashOut: toCents(r.cashout_amount), net: toCents(r.net_result)
+        };
+      });
+    return sheetHTML(finishSheet(rows, {
+      id: g.game_id, status: 'settled', chips_per_dollar: g.chips_per_dollar, buyin_amount: g.buyin_amount,
+      chip_discrepancy: g.chip_discrepancy, settled_at: g.settled_at, started_at: g.started_at, force_settled: g.force_settled
+    }), 'history');
+  }
+
+  function renderPlayer() {
+    var gate = statsGate();
+    if (gate) return gate;
+    var id = app.route.id;
+    var p = app.players.find(function (x) { return x.id === id; });
+    if (!p) return '<a class="backlink" href="#/leaderboard">← Leaderboard</a><div class="empty">That player couldn\'t be found.</div>';
+    var lb = app.stats.leaderboard.find(function (r) { return r.player_id === id; });
+    var h = '<a class="backlink" href="#/leaderboard">← Leaderboard</a>' +
+      '<h1 class="page-title"><span aria-hidden="true">' + avatar(p.id) + '</span> ' + esc(p.name) +
+      (p.is_active ? '' : ' <span class="tag-pill">inactive</span>') + '</h1>';
+    if (!lb) h += '<div class="empty">No settled games yet.</div>';
+    else {
+      h += '<div class="card"><div class="lb-top"><span class="rank" aria-label="Rank ' + lb.rank + '">#' + lb.rank + '</span>' +
+        '<span class="lb-name">All-time net</span>' + netSpan(toCents(lb.total_net)) + '</div><dl class="stats">' +
+        statItem('Games', lb.games_played) +
+        statItem('Win rate', Number(lb.win_rate_pct) + '%') +
+        statItem('Avg / game', signed(toCents(lb.avg_result))) +
+        statItem('Biggest win', cm(toCents(lb.biggest_win))) +
+        statItem('Bought in', cm(toCents(lb.total_buyin))) +
+        statItem('Cashed out', cm(toCents(lb.total_cashout))) +
+        '</dl></div>';
+      var weeks = app.stats.weekly.filter(function (r) { return r.player_id === id; });
+      h += '<h2>By week</h2><div class="card"><ul class="mini">' + weeks.map(function (r) {
+        var net = toCents(r.week_net);
+        return '<li><span class="who"><a href="#/weekly/' + r.week_start + '">' + esc(weekLabel(r.week_start)) + '</a> <span class="muted">· ' + plural(r.games_played, 'game', 'games') + '</span></span>' +
+          '<span class="num ' + netCls(net) + '">' + signed(net) + '</span></li>';
+      }).join('') + '</ul></div>';
+      var games = app.stats.results.filter(function (r) { return r.player_id === id; })
+        .sort(function (a, b) { return new Date(a.settled_at) - new Date(b.settled_at); });
+      h += '<h2>Games</h2><p class="hint">Oldest first.</p><ul class="cards">' + games.map(function (r) {
+        var net = toCents(r.net_result);
+        return '<li><a class="card cardlink" href="#/history/' + esc(r.game_id) + '"><div class="lb-top">' +
+          '<span class="lb-name"><span class="card-title">' + esc(fmtDateTime(r.settled_at)) + '</span>' +
+          '<span class="card-sub" style="display:block">' + plural(r.buyin_count, 'buy-in', 'buy-ins') + ' (' + cm(toCents(r.total_buyin)) + '), cashed out ' +
+          (r.cashout_chips || 0).toLocaleString() + ' chips' + (r.player_name_snapshot !== p.name ? ' · played as ' + esc(r.player_name_snapshot) : '') + '</span></span>' +
+          netSpan(net) + '</div></a></li>';
+      }).join('') + '</ul>';
+    }
+    if (isAdmin()) {
+      var deact = armed === 'deact:' + p.id;
+      h += '<h2>Manage player</h2><div class="card">' +
+        '<form class="inline-form" id="renameForm"><label class="sr" for="renameInput">Player name</label>' +
+        '<input class="field" id="renameInput" maxlength="40" value="' + esc(p.name) + '" autocomplete="off">' +
+        '<button class="btn" type="submit">Rename</button></form>' +
+        '<p class="muted-p" style="margin-top:12px">Renaming doesn\'t change past games, which keep the name used at the time.</p>' +
+        '<div class="actions"><button class="btn ' + (deact ? 'danger-armed' : 'ghost') + '" type="button" id="toggleActive">' +
+        (p.is_active ? (deact ? 'Tap again to deactivate' : 'Deactivate player') : 'Reactivate player') + '</button></div>' +
+        '<p class="muted-p" style="margin-top:12px">Deactivated players keep all their history but can\'t be added to new games.</p></div>';
+    }
+    return h;
+  }
+  elPage.addEventListener('submit', async function (e) {
+    if (e.target.id !== 'renameForm') return;
+    e.preventDefault();
+    var name = tidyName($('renameInput').value);
+    if (!name) { showAlert('Player names need 1 to 40 characters.'); return; }
+    var r = await sb.from('players').update({ name: name }).eq('id', app.route.id).select('id').single();
+    if (r.error) { showAlert(r.error.code === '23505' ? 'Another active player already has that name.' : errMsg(r.error)); return; }
+    hideAlert();
+    loadStats();
+  });
+  elPage.addEventListener('click', async function (e) {
+    if (!e.target.closest('#toggleActive')) return;
+    var p = app.players.find(function (x) { return x.id === app.route.id; });
+    if (!p) return;
+    if (p.is_active && armed !== 'deact:' + p.id) { arm('deact:' + p.id); return; }
+    disarm();
+    var r = await sb.from('players').update({ is_active: !p.is_active }).eq('id', p.id).select('id').single();
+    if (r.error) { showAlert(r.error.code === '23505' ? 'An active player already uses this name. Rename one of them first.' : errMsg(r.error)); return; }
+    hideAlert();
+    loadStats();
+  });
 
   function render() {
-    var settleMode = state.finished && state.players.length > 0;
-    if (state.finished && !settleMode) state.finished = false;
-    elGame.hidden = settleMode;
-    elSettleView.hidden = !settleMode;
-    if (settleMode) renderSettle(); else renderGame();
+    if (!app.groupId) return;
+    renderAccount();
+    var name = app.route.name, tab = TAB_OF[name] || 'game';
+    elTabs.querySelectorAll('a[data-tab]').forEach(function (a) {
+      if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (name === 'current') {
+      if (app.justSettled) {
+        showOnly(elSettleView);
+        elSettleView.innerHTML = sheetHTML(sheetFromState(app.justSettled, true), 'saved');
+      } else if (!app.game) {
+        showOnly(elSettleView);
+        renderNoGame();
+      } else if (app.preview && app.game.players.length) {
+        showOnly(elSettleView);
+        elSettleView.innerHTML = sheetHTML(sheetFromState(app.game, false), 'preview');
+      } else {
+        app.preview = null;
+        showOnly(elGame);
+        renderGame();
+      }
+      return;
+    }
+    showOnly(elPage);
+    elPage.innerHTML =
+      name === 'leaderboard' ? renderLeaderboard()
+      : name === 'weekly' ? renderWeekly()
+      : name === 'history' ? renderHistory()
+      : name === 'gamedetail' ? renderGameDetail()
+      : renderPlayer();
   }
 
-  render();
+  // --- start
+  app.route = parseRoute();
+  if (!window.supabase || !CFG.supabaseUrl || !CFG.supabaseKey) {
+    elBoot.innerHTML = '<div class="empty">Couldn\'t load the database connection. Check your internet connection and config.js, then reload.</div>';
+    return;
+  }
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+    // Implicit flow so a sign-in link opened on a different device or browser still works.
+    auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  sb.auth.onAuthStateChange(function (event, session) {
+    // Supabase warns against awaiting other client calls inside this callback, so defer.
+    setTimeout(function () { onSession(session); }, 0);
+  });
 })();
 </script>
 </body>
